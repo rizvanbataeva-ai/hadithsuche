@@ -71,3 +71,9 @@
 #wh-app .hs-sheet .hs-small{font-size:max(13.5px,3.6cqw);color:#c8d4e4;margin:2cqw 0 3cqw}
 #wh-app .hs-sheet>.hs-actions{margin-top:4cqw}
 #wh-app .hs-sheet>.hs-actions .hs-action{font-size:max(15px,4cqw)}
+
+/* language of the program */
+#wh-app .v2 .hd-head button.hs-langbtn{font-size:max(13px,3.55cqw);font-weight:600;letter-spacing:.01em}
+#wh-app .hs-lang{display:flex;gap:1cqw;padding:1cqw;border-radius:9cqw;background:#11203342;box-shadow:inset 0 0 0 1px #cfe4ff1f;margin-bottom:3cqw}
+#wh-app .hs-display .hs-lang button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8cqw;font-size:max(15px,4cqw);font-weight:500;color:#c3d6ee}
+#wh-app .hs-display .hs-lang button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}

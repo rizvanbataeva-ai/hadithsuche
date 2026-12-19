@@ -8,6 +8,8 @@ const open={}          // name -> {head,part}
 const COLS=[0,1,2,3,4] // Buchari, Muslim, Abu Dawud, Tauhid, Fatawa
 let first=[],count=0,nums=[],ids=[],place=new Map(),byNumber=new Map(),engines={},boost
 const seen=new Map()
+let W=root.HadithWords.de   // the language of names and notes
+const named=t=>W.code==='ru'?root.hadithNamesRu?.[t]??t:t
 
 async function bytes(name,step){
  const [file,size]=files[name],url=new URL('data/'+file,document.baseURI).href
@@ -86,34 +88,37 @@ function raw(name,i){
 }
 const bookOf=i=>{let b=0;while(i>=first[b+1])b++;return b}
 // Many phones cannot show the small honorific signs, so they are written out as (r.a.) and (a.s.).
-const signs=t=>t.replace(/\s*[\ufd41-\ufd44]/g,' (r.a.)').replace(/\s*[\ufd47-\ufd49]/g,' (a.s.)').replace(/\s*\ufd40/g,' (r.)')
+const SIGNS={de:[' (r.a.)',' (a.s.)',' (r.)'],ru:[' (р.а.)',' (а.с.)',' (р.)']}
+const signs=(t,lang='de')=>{const s=SIGNS[lang]||SIGNS.de;return t.replace(/\s*[\ufd41-\ufd44]/g,s[0]).replace(/\s*[\ufd47-\ufd49]/g,s[1]).replace(/\s*\ufd40/g,s[2])}
+const chapters=b=>W.contentsOf?(W.ready||={})[b]??=open.core.head.chapters[b].map((c,i)=>({...c,name:W.contentsOf[b][i]})):open.core.head.chapters[b]
 
 class Text{
  constructor(i){
-  const c=open.core,b=bookOf(i),flag=c.flags[i],ch=c.chapter[i],chapter=c.head.chapters[b][ch]
+  const c=open.core,b=bookOf(i),flag=c.flags[i],ch=c.chapter[i],chapter=chapters(b)[ch]
   this.i=i;this.id=ids[i];this.b=b;this.n=nums[i];this.ch=ch
   this.topic=chapter.name
   this.free=!!(flag&1);this.weak=!!(flag&2);this.ruAi=!!(flag&4);this.hasRu=!!(flag&8)
   const inside=c.inside[i]
-  this.kind=c.head.kind[c.kinds[i]]
-  this.at=b<3?(chapter.no?'Buch '+chapter.no:'Einleitung')+(inside?', Nr. '+inside:''):b===3?(chapter.no?'Kapitel '+chapter.no:'Einleitung')+' · Seite '+inside:'Band 10 · Seite '+inside
-  this.teller=c.head.by[c.teller[i]]
-  this.by=signs(this.teller)
-  this.grade=c.head.grade[c.grades[i]].replace(/!$/,'')
+  this.kind=W.kind(c.head.kind[c.kinds[i]])
+  this.at=W.place(b,chapter.no,inside)
+  this.teller=c.head.by[c.teller[i]].replace(/^–$/,'')
+  this.by=signs(named(this.teller),W.code)
+  this.grade=W.grade(c.head.grade[c.grades[i]].replace(/!$/,''))
   this.excerpt=b===4
-  this.source=c.sources.get(i)||''
+  this.source=named(c.sources.get(i)||'')
   this.url=b<3?(c.noLink.has(i)?'':'https://sunnah.com/'+['bukhari','muslim','abudawud'][b]+':'+this.n.replace(/\.\d+$/,'')):b===4?'https://babelmadina.com/livre/s_fmajfatawa/163':''
  }
  raw(lang){const k='_'+lang;return this[k]??(open[FILE[lang]]?this[k]=raw(FILE[lang],this.i):'')}
  get de(){return this._showDe??=signs(this.raw('de'))}
- get ru(){return this.hasRu?signs(this.raw('ru')):''}
+ get ru(){return this.hasRu?signs(this.raw('ru'),'ru'):''}
  get ar(){return this.raw('ar')}
  // summary {s,p}, names of the narrators {c}, narrators in Arabic {a}
  get more(){
   if(!open.more)return {}
   if(!this._more){
-   const t=raw('more',this.i)
+   const t=raw('more',this.i),names=t&&W.code!=='de'&&JSON.parse(t).c
    this._more=t?JSON.parse(signs(t)):{}
+   if(names)this._more.c=names.map(x=>signs(named(x),W.code))
   }
   return this._more
  }
@@ -129,6 +134,8 @@ function text(i){
 
 root.hadithData={
  load,files,COLS,
+ // names, places and grades in another language
+ language(l){W=root.HadithWords[l];seen.clear()},
  ready:name=>!!open[name],
  engine:lang=>lang==='de'||open[FILE[lang]]?engines[lang]:undefined,
  text,signs,
@@ -137,7 +144,7 @@ root.hadithData={
  num:i=>nums[i],
  range:b=>b<0?[0,count]:[first[b],first[b+1]],
  size:b=>first[b+1]-first[b],
- chapters:b=>open.core.head.chapters[b],
+ chapters,
  // where each chapter of a collection starts: [[chapter,from,to] …]
  parts(b){
   const c=open.core

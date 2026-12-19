@@ -3,9 +3,9 @@
 // which is loaded in the background and used from the next start on, or as soon as the
 // program is put aside (app-shell.js asks for it). The trial version with its eight texts
 // is replaced at once.
-const VERSION = '15de26f4aff4'
-const FILES = ["./","FONT-LICENSE.txt","apple-touch-icon.png","fonts.css","interface.css","viewport.css","app.js","audio/b3271.mp3","audio/f10.mp3","audio/m1333e-ru.mp3","data.js","full.css","search.js","voice.js","data/files.js","app-shell.js","icon-192.png","icon-512.png","manifest.webmanifest"]
-const TEXTS = ["data/ar.890d344f79.bin","data/core.1ee4c4b3ad.bin","data/find.49adc4f60a.bin","data/more.7f06af3430.bin","data/ru.677a1b2e33.bin"].map(file => new URL(file, self.registration.scope).href)
+const VERSION = 'c69dd3f4fc02'
+const FILES = ["./","FONT-LICENSE.txt","apple-touch-icon.png","fonts.css","interface.css","viewport.css","app.js","audio/b3271.mp3","audio/f10.mp3","audio/m1333e-ru.mp3","data.js","full.css","names-ru.js","search.js","voice.js","words.js","data/files.js","app-shell.js","icon-192.png","icon-512.png","manifest.webmanifest"]
+const TEXTS = ["data/ar.890d344f79.bin","data/core.1ee4c4b3ad.bin","data/find.0e5274937d.bin","data/more.7f06af3430.bin","data/ru.80c2db1ee0.bin"].map(file => new URL(file, self.registration.scope).href)
 const DATA = 'hadithsuche-data'   // filled by the page (data.js) or here, whoever is first
 const PREFIX = 'hadithsuche-'
 const CACHE = PREFIX + VERSION

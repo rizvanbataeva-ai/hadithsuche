@@ -3,11 +3,19 @@
 'use strict'
 const host=document.getElementById('wh-app')
 const $=sel=>host.querySelector(sel), all=sel=>Array.from(host.querySelectorAll(sel))
+// The language of the program: what was chosen before, otherwise what the phone speaks.
+const key='hadithsuche.v2',words=window.HadithWords
+let before=null
+try{before=JSON.parse(localStorage.getItem(key))}catch{}
+let ui=['de','ru'].includes(before?.ui)?before.ui:words.guess(),T=words[ui]
+const dress=()=>{document.documentElement.lang=$('.hd-sample').lang=ui;$('nav').setAttribute('aria-label',T.menu)}
+dress()
 if(!window.HadithVoice||!window.HadithSearch||typeof DecompressionStream!=='function'){
- $('.hs-start').innerHTML='<h1>HadithSuche</h1><p>Dieses Gerät braucht eine neuere iOS-Version (mindestens 16.4). Bitte aktualisiere es unter Einstellungen, Allgemein, Softwareupdate.</p>'
+ $('.hs-start').innerHTML='<h1>HadithSuche</h1><p style="opacity:1">'+T.oldPhone+'</p>'
  return
 }
 const data=window.hadithData,voice=window.HadithVoice,finder=window.HadithSearch
+data.language(ui)
 const display=$('.hs-display'), pages=$('main'),nav=$('nav'), dock=$('.hs-dock'), sheet=$('.hs-dialog'), mini=$('aside'), audio=new voice.Player($('audio'))
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 
@@ -111,30 +119,29 @@ const brief=(s,n)=>{
  if(s.length<=n)return s
  return s.slice(0,s.lastIndexOf(' ',n+1)).replace(/[,،.]$/,'')+' …'
 }
-const books=[
- ['Sahih al-Buchari','Imam al-Buchari','bukhari buchari buhari bokhari bukhary albukhari bukhary albukhary buchaari البخاري'],
- ['Sahih Muslim','Imam Muslim','muslim moslem moslim مسلم'],
- ['Sunan Abi Dawud','Abu Dawud','abi dawud abu dawood daud dawud davud abudawud abudaud abidawud داود'],
- ['Kitab at-Tauhid','Muhammad ibn ʿAbd al-Wahhāb','kitab at tawhid tauhid tawheed tauheed kitabut tauhid kitabuttauhid التوحيد'],
- ['Madschmuʿ al-Fatawa','Ibn Taimiyya','majmu majmoo majmū madschmu madshmu madjmu fatwa fatawa fatawaa fatava ibn taymiyya مجموع الفتاوى']
-]
+// what people type for the two books without numbers
+const spellings={
+ 3:'kitab at tauhid tawhid tawheed tauheed kitabut kitabuttauhid китаб ат таухид тавхид التوحيد',
+ 4:'madschmu al fatawa majmu majmoo majmū madshmu madjmu fatwa fatawaa fatava ibn taymiyya маджму аль фатава ибн таймия مجموع الفتاوى'
+}
 const pick=id=>{const i=data.index(id);return i<0?undefined:data.text(i)}
 // language of the translation: what the reader chose, or the language of the search
-let lang='de',view=''
+let lang=ui,view=''
+let plain=''        // a search typed before the language of the program was changed: its texts follow the new language
 const tongue=d=>(view||lang)==='ru'&&d.hasRu&&data.ready('ru')?'ru':'de'
 const shown=d=>d[tongue(d)]
-const number=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.')
-const several=(n,one,many)=>number(n)+' '+(n===1?one:many)
 const str=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,t,c='',extra='')=>'<button type="button" class="cursor-interaction '+c+'" data-do="'+a+'" '+extra+'>'+t+'</button>'
 const rb=(a,i,label,c='',more='')=>btn(a,ico(i),'hs-round '+c,'aria-label="'+label+'" '+more)
 const small=(txt)=>'<p class="hs-small">'+txt+'</p>'
-const title=d=>books[d.b][0]
-const where=d=>d.n?'Hadith '+d.n:d.at
+const title=d=>T.titles[d.b]
+const where=d=>d.n?T.hadith(d.n):d.at
 const details=d=>d.b===3?d.at+' · '+d.kind:where(d)+' · '+d.topic
 const named=d=>title(d)+(d.n?' '+d.n:'')
-const credit=d=>d.by?'Überliefert von '+d.by:books[d.b][1]
-const about=d=>tongue(d)==='ru'?(d.ruAi?'Примерный перевод':''):d.free?'Sinngemäße Übersetzung':''
+const credit=d=>d.by?T.credit(d.by):T.authors[d.b]
+const about=d=>tongue(d)==='ru'?(d.ruAi?T.machine:''):d.free?T.free:''
+// said in the Russian program where only the German text exists
+const missing=d=>d.hasRu?'':T.missing
 const info=(a,b,c='')=>'<span class="hs-info"><strong>'+a+'</strong><small>'+b+'</small>'+c+'</span>'
 const heading=(a,b='')=>'<div class="hs-blockhead"><h2>'+a+'</h2>'+b+'</div>'
 const empty=(icon,a,b,c='')=>'<div class="hs-empty">'+ico(icon)+'<h3>'+a+'</h3><p>'+b+'</p>'+c+'</div>'
@@ -147,17 +154,16 @@ let asked=null      // words of the last search {terms,lang,text}, they are mark
 let trail=null      // the list a text was opened from, for the way back
 let chapterTop=0
 const pageScroll=[0,0,0], positions=new Map(), lastTerms=new Map()
-const key='hadithsuche.v2'
 function restore(s){
  if(!s)return
  const valid=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&pick(x)):[]
  history=valid(s.history);fav=valid(s.fav)
- if(s.lang==='ru')lang='ru'
+ if(s.lang==='ru'||s.ui&&s.lang==='de')lang=s.lang
  if(typeof s.last==='string'&&pick(s.last))index=data.index(s.last)
  welcomed=!!s.welcomed
 }
 function persist(){
- try{localStorage.setItem(key,JSON.stringify({history,fav,lang,last:data.id(index),welcomed}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({history,fav,lang,ui,last:data.id(index),welcomed}))}catch{}
 }
 function announce(text,ms=1800){
  const note=$('.hs-note')
@@ -183,7 +189,7 @@ function appear(el){
  anim(el,[{opacity:.15,transform:'translateY(6px)'},{opacity:1,transform:'none'}],275)
 }
 function populate(){
- nav.innerHTML='<div class="hs-lens"></div>'+['Suche','Bibliothek','Favoriten'].map((a,i)=>btn('tab:'+i,ico(['search','books','bookmark'][i])+'<span>'+a+'</span>')).join('')
+ nav.innerHTML='<div class="hs-lens"></div>'+T.nav.map((a,i)=>btn('tab:'+i,ico(['search','books','bookmark'][i])+'<span>'+a+'</span>')).join('')
 }
 function updateNav(){
  $('.hs-lens').style.setProperty('--x',tab*100+'%')
@@ -198,10 +204,11 @@ function remember(id){
 // Local shortcuts. Match a source name conservatively and keep the exact reference number.
 const collectionTerms=[
  ['buchari','bukhari','buchary','buhari','bokhari','bukhary','bucharii','бухари','البخاري','بخاري'],
- ['muslim','moslem','moslim','муслим','مسلم'],
- ['dawud','dawood','daud','davud','давуд','дауд','داود']
+ ['muslim','moslem','moslim','муслим','муслима','مسلم'],
+ ['dawud','dawood','daud','davud','давуд','дауд','дауда','давуда','داود']
 ]
-const shortName=['Buchari','Muslim','Abu Dawud']
+// what stands in the search field for a chosen text
+const fieldFor=d=>d.n?((scope<0?T.short[d.b]+' ':'')+d.n):''
 function oneEdit(a,b){
  if(a===b||Math.abs(a.length-b.length)>1||a.length<4||a.length>13)return false
  if(a.length>b.length)return oneEdit(b,a)
@@ -217,7 +224,7 @@ function referenceQuery(raw){
  if(link)return {b:['bukhari','muslim','abudawud'].indexOf(link[1]),n:link[2],link:true}
  if(s.includes('://')||s.includes('sunnah.com/'))return {b:-2}
  let token=clean(s).replace(/^صحيح\s*/,'').replace(/^(?:sahih|сахих|sunan|сунан)\s*/,'').replace(/^(?:al|аль)\s*/,'').replace(/^(?:abu|abi|абу|аби|ابو|ابي)\s*/,'')
- token=token.replace(/\b(?:nr|no|nummer|hadith|hadis)\b/g,'').replace(/хадис|номер/g,'').trim()
+ token=token.replace(/\b(?:nr|no|nummer|hadith|hadis)\b/g,'').replace(/хадис|номер/g,'').replace(/\s+/g,' ').trim()
  const ref=token.match(/^([\p{L}]+)\s*(\d+[a-z]?)$/u)
  if(!ref)return null
  const [,word,n]=ref
@@ -229,10 +236,10 @@ function referenceQuery(raw){
 }
 // a search can start with a collection: "Buchari Geduld"
 function sourceOf(text){
- const m=clean(text).match(/^(?:(?:sahih|sunan) )?(?:(?:al|abu|abi) )?(\p{L}+) (.+)$/u)
+ const m=clean(text).match(/^(?:(?:sahih|sunan|сахих|сунан) )?(?:(?:al|abu|abi|аль|абу|аби) )?(\p{L}+) (.+)$/u)
  if(!m)return -1
  const b=collectionTerms.findIndex(names=>names.includes(m[1]))
- return b===1&&!/^\s*sahih/i.test(text)?-1:b
+ return b===1&&!/^\s*(?:sahih|сахих)/i.test(text)?-1:b
 }
 function lookup(text){
  const ref=referenceQuery(text),fragment=clean(text).replace(/^(al|аль) /,'')
@@ -252,8 +259,8 @@ function lookup(text){
  }
  if(fragment.length<2)return {list:[],kind:'short'}
  let cols=[]
- if(scope<0&&fragment.length>2)cols=[0,1,2,3,4].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(books[i][0]+' '+books[i][2]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
- const from=sourceOf(text),words=from<0?text:text.replace(/^\s*(?:(?:sahih|sunan)\s+)?(?:(?:al|abu|abi)[\s-]+)?[\p{L}’'‘-]+\s+/iu,'')
+ if(scope<0&&fragment.length>2)cols=[0,1,2,3,4].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(spellings[i]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
+ const from=sourceOf(text),words=from<0?text:text.replace(/^\s*(?:(?:sahih|sunan|сахих|сунан)\s+)?(?:(?:al|abu|abi|аль|абу|аби)[\s-]+)?[\p{L}’'‘-]+\s+/iu,'')
  const l=finder.langOf(words),engine=data.engine(l)
  if(!engine)return {list:[],kind:'wait'}
  const [a,z]=data.range(from<0?scope:from)
@@ -291,45 +298,49 @@ function highlight(t,l,limit=Infinity,start=0){
  if(to<0)to=t.length
  return (from>0&&from!==start?'… ':'')+wrap(t,spots,from,to).replace(/[,،.]$/,'')+(to<t.length?' …':'')
 }
+const readLabel=d=>places.get(d.id)>.06?T.goOn:d.n?T.readHadith:T.readPassage
 function excerpt(d){
  const l=tongue(d),long=longText(d)
  const ar=highlight(d.ar,'ar',long?74:Infinity,long?lead(d.ar):0)
  const text=highlight(d[l],l,long?104:Infinity,long?lead(d[l]):0)
- const label=long?(places.get(d.id)>.06?'Weiterlesen':d.n?'Ganzen Hadith lesen':'Textstelle lesen'):credit(d)
- const alt=long?label:'Quelle und Details · '+label
- const note=(d.weak?'<em class="hs-weak">Schwach überliefert</em>':'')+(about(d)?'<span>'+about(d)+'</span>':'')
- return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="Original und Übersetzung">'+
- '<div class="wh-words">'+btn('original:'+d.id,ar,'wh-ar','dir="rtl" lang="ar" aria-label="Arabisches Original öffnen"')+
- '<i aria-hidden="true"></i>'+btn('translation:'+d.id,text,'wh-de',l==='ru'?'lang="ru"':'')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
+ const label=long?readLabel(d):credit(d)
+ const alt=long?label:T.sourceOf(label)
+ const note=(d.weak?'<em class="hs-weak">'+T.weak+'</em>':'')+[about(d),missing(d)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')
+ return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="'+T.both+'">'+
+ '<div class="wh-words">'+btn('original:'+d.id,ar,'wh-ar','dir="rtl" lang="ar" aria-label="'+T.openOriginal+'"')+
+ '<i aria-hidden="true"></i>'+btn('translation:'+d.id,text,'wh-de','lang="'+l+'"')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
  btn('read:'+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+'</section>'
 }
-const favBtn=d=>btn('mark:'+d.id,ico('bookmark',fav.includes(d.id)),'hd-fav','aria-label="Favorit" aria-pressed="'+fav.includes(d.id)+'"')
-const logBtn=()=>rb('history','clock','Suchverlauf','hd-history')
+const favBtn=d=>btn('mark:'+d.id,ico('bookmark',fav.includes(d.id)),'hd-fav','aria-label="'+T.favourite+'" aria-pressed="'+fav.includes(d.id)+'"')
+const logBtn=()=>rb('history','clock',T.history,'hd-history')
+// one tap changes the whole program; the button shows the other language
+const langBtn=()=>btn('ui:'+T.other,T.otherShort,'hs-round hs-langbtn','lang="'+T.other+'" aria-label="'+T.otherName+'"')
+const langSwitch=()=>'<div class="hs-lang" role="group" aria-label="Sprache · Язык">'+[['de','Deutsch'],['ru','Русский']].map(([l,name])=>btn('ui:'+l,name,'','lang="'+l+'" aria-pressed="'+(l===ui)+'"')).join('')+'</div>'
 function wordmark(){
  return '<svg class="hs-logo" viewBox="0 0 34 32" fill="none" aria-hidden="true"><path d="M2.5 9v14.3c5.8-.5 10 1.1 14.5 4 4.5-2.9 8.7-4.5 14.5-4V9" stroke="#90c6ff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 4.8v14m4.7-12v13.6m4.8-11.1v13.2m4.8-15.7v13.6m4.7-15.6v14" stroke="#d4eaff" stroke-width="2.55" stroke-linecap="round"/></svg>'
 }
 function headingBar(){
- return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back','Zurück','return-scope')+btn('sources','<span>'+books[scope][0]+'</span>'+ico('down'),'scope-title'))+(scope<0?rb('help','help','Hilfe'):'')+logBtn()+'</header>'
+ return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back',T.back,'return-scope')+btn('sources','<span>'+T.titles[scope]+'</span>'+ico('down'),'scope-title'))+(scope<0?langBtn()+rb('help','help',T.help):'')+logBtn()+'</header>'
 }
 function conceptFront(){
- const hint=scope<0?'Wort oder Nummer':scope>=3?'Zitat oder Textstelle':'Hadith-Nr. oder Text'
- const filter=btn('sources',ico('filter'),'hd-filter','aria-label="Sammlung oder Buch wählen" aria-haspopup="dialog"')
- const reset=btn('resetMain',ico('close'),'ds-reset','aria-label="Suche löschen"'+(directText?'':' hidden'))
+ const hint=scope<0?T.hintAll:scope>=3?T.hintBook:T.hintNumber
+ const filter=btn('sources',ico('filter'),'hd-filter','aria-label="'+T.choose+'" aria-haspopup="dialog"')
+ const reset=btn('resetMain',ico('close'),'ds-reset','aria-label="'+T.clear+'"'+(directText?'':' hidden'))
  const input='<input type="text" class="ds-input" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="'+hint+'" placeholder="'+hint+'" dir="auto" value="'+str(directText)+'">'
- return '<div class="hd-landing'+(scope>=0?' scoped':'')+'">'+headingBar()+'<div class="hd-query" role="search"><div class="hd-find">'+ico('search')+input+reset+filter+'</div>'+btn('done','Fertig','end-search')+'</div><div class="ds-note"></div><div class="ds-matches" hidden></div><div class="wh-current" hidden></div><span class="sr-status" role="status"></span></div>'
+ return '<div class="hd-landing'+(scope>=0?' scoped':'')+'">'+headingBar()+'<div class="hd-query" role="search"><div class="hd-find">'+ico('search')+input+reset+filter+'</div>'+btn('done',T.done,'end-search')+'</div><div class="ds-note"></div><div class="ds-matches" hidden></div><div class="wh-current" hidden></div><span class="sr-status" role="status"></span></div>'
 }
 function row(i){
  const d=data.text(i),inside=scope>=0,arabic=asked?.lang==='ar'
  const l=arabic?'ar':tongue(d),t=d[l]
- const weak=d.weak?'<em class="hs-weak">Schwach</em>':''
- const line1=(inside?d.n?d.by||'Hadith '+d.n:d.kind:named(d))+weak
+ const weak=d.weak?'<em class="hs-weak">'+T.weakWord+'</em>':''
+ const line1=(inside?d.n?T.start(d.by||where(d)):d.kind:named(d))+weak
  const text=highlight(t,l,118,asked&&spotsIn(t.slice(0,lead(t)),l).length?0:lead(t))
  const leading=inside&&d.n?'<span class="result-no'+(d.n.length>4?' tight':'')+'">'+d.n+'</span>':book(d.b)
- return btn('useHit:'+d.id,leading+info(line1,arabic?'<span lang="ar" dir="rtl">'+text+'</span>':text)+ico('right'),'hs-item ds-item')
+ return btn('useHit:'+d.id,leading+info(line1,arabic?'<span lang="ar" dir="rtl">'+text+'</span>':l===ui?text:'<span lang="'+l+'">'+text+'</span>')+ico('right'),'hs-item ds-item')
 }
 const resultRows=ids=>ids.map(id=>row(data.index(id))).join('')
-const sourceRow=i=>btn('select:'+i,book(i)+info(books[i][0],amount(i)+' · Inhalt ansehen')+ico('right'),'hs-item ds-item')
-const amount=b=>b<3?several(data.size(b),'Hadith','Hadithe'):b===3?several(data.size(3),'Textstelle','Textstellen'):'1 Auszug'
+const sourceRow=i=>btn('select:'+i,book(i)+info(T.titles[i],amount(i)+' · '+T.contents)+ico('right'),'hs-item ds-item')
+const amount=b=>T.amount(b,data.size(b))
 // the books of a collection
 function chapterRows(){
  const names=data.chapters(scope)
@@ -337,7 +348,7 @@ function chapterRows(){
   const c=names[ch]
   let low=Infinity,high=0
   if(scope<3)for(let i=from;i<to;i++){const n=parseInt(data.num(i));if(n<low)low=n;if(n>high)high=n}
-  const what=scope<3?several(to-from,'Hadith','Hadithe')+' · Nr. '+low+(high>low?' bis '+high:''):several(to-from,'Textstelle','Textstellen')
+  const what=scope<3?T.hadiths(to-from)+' · '+T.range(low,high):T.passages(to-from)
   return btn('chapter:'+ch,'<span class="result-no">'+(c.no||'·')+'</span>'+info(c.name,what)+ico('right'),'hs-item ds-item ds-chapter')
  }).join('')
 }
@@ -366,26 +377,26 @@ function sectionHead(title,action=''){
  return '<div class="list-intro"><h2>'+title+'</h2>'+action+'</div>'
 }
 const chips=list=>'<div class="hs-chipline ds-chips">'+list.map(x=>btn('try:'+x,x)).join('')+'</div>'
-const EXAMPLES=['Absicht','Geduld','Eltern','Fasten','Buchari 52']
 function suggestions(){
- const viewAll=history.length>4?btn('history','Alle'+ico('right')):''
- return sectionHead('Zum Ausprobieren')+chips(EXAMPLES)+(history.length?sectionHead('Zuletzt geöffnet',viewAll)+resultRows(history.slice(0,4)):'')
+ const viewAll=history.length>4?btn('history',T.all+ico('right')):''
+ return sectionHead(T.tryOut)+chips(T.examples)+(history.length?sectionHead(T.recent,viewAll)+resultRows(history.slice(0,4)):'')
 }
 function noHit(found){
- let head='Kein Treffer',text='Versuche ein einzelnes Wort, zum Beispiel „Geduld“, oder eine Nummer wie „Buchari 52“.'
- if(found.kind==='link')text='Erkannt werden Links von sunnah.com zu Buchari, Muslim und Abu Dawud.'
+ let head=T.noHit,text=T.noHitText
+ if(found.kind==='link')text=T.linkText
  else if(found.kind==='number'){
   const b=found.ref?found.ref.b:scope
-  head='Diese Nummer gibt es nicht'
-  if(b>=0&&b<3){const [a,z]=data.range(b);let top=0;for(let i=a;i<z;i++)top=Math.max(top,parseInt(data.num(i)));text=books[b][0]+' geht bis Nummer '+top+'.'}
-  else text='Prüfe die Zahl oder suche mit einem Wort.'
+  head=T.noNumber
+  if(b>=0&&b<3){const [a,z]=data.range(b);let top=0;for(let i=a;i<z;i++)top=Math.max(top,parseInt(data.num(i)));text=T.upTo(T.titles[b],top)}
+  else text=T.checkNumber
  }
- return empty('search',head,text,scope>=0?btn('expandScope','Überall suchen','search-other'):'')+sectionHead('Zum Ausprobieren')+chips(EXAMPLES)
+ return empty('search',head,text,scope>=0?btn('expandScope',T.everywhere,'search-other'):'')+sectionHead(T.tryOut)+chips(T.examples)
 }
 function liveStatus(text){
  const node=$('.sr-status')
  if(node&&node.textContent!==text)node.textContent=text
 }
+const frontMark=d=>ui+d.id+tongue(d)
 function showDirect(text,commit=false,force='',rows=40){
  const input=$('.ds-input')
  if(!input)return
@@ -402,48 +413,49 @@ function showDirect(text,commit=false,force='',rows=40){
   found=query?lookup(query):scope===4?{list:[data.range(4)[0]],one:true}:scope>=0?{list:[],kind:'browse'}:discover?{list:[],kind:'start'}:{list:[index],one:true}
   asked=found.terms?{terms:found.terms,lang:found.lang,text:query}:null
  }
- view=asked&&asked.lang!=='ar'?asked.lang:''
+ view=asked&&asked.lang!=='ar'&&asked.text!==plain?asked.lang:''
  if(!found.one&&(found.list.length!==1||found.open||found.cols?.length)){
-  const mark=[scope,chapter,found.kind,query,view||lang,found.kind==='start'?history.slice(0,5).join():''].join('|')
+  const mark=[ui,scope,chapter,found.kind,query,view||lang,found.kind==='start'?history.slice(0,5).join():''].join('|')
   const entered=tray.hidden
   now.hidden=true;tray.hidden=false;note.innerHTML=''
   if(tray.mark!==mark||rows>tray.shown){
-   tray.mark=mark;tray.list=[];tray.shown=0;tray.label=''
+   tray.mark=mark;tray.list=[];tray.shown=0;tray.label=null
    growing?.disconnect();growing=null
    const list=found.list,count=found.count||list.length
    const heads=(found.cols||[]).map(sourceRow).join('')
    if(found.kind==='start'||found.kind==='short')tray.innerHTML=suggestions()
-   else if(found.kind==='wait')tray.innerHTML=small('Die Suche wird vorbereitet …')
+   else if(found.kind==='wait')tray.innerHTML=small(T.preparing)
    else if(found.kind==='browse'&&chapter<0){
     const n=data.parts(scope).length
-    tray.innerHTML=sectionHead(scope<3?several(n,'Buch','Bücher'):several(n,'Kapitel','Kapitel'))+chapterRows()
+    tray.innerHTML=sectionHead(scope<3?T.volumes(n):T.chapters(n))+chapterRows()
    }else if(found.kind==='browse'){
     const [,from,to]=data.parts(scope).find(p=>p[0]===chapter),name=data.chapters(scope)[chapter].name
-    tray.label=name
-    tray.innerHTML=sectionHead(str(name),btn('chapters',scope<3?'Alle Bücher':'Alle Kapitel'))+'<div class="ds-list"></div><div class="ds-end"></div>'
+    const b=scope,ch=chapter
+    tray.label=()=>data.chapters(b)[ch].name
+    tray.innerHTML=sectionHead(str(name),btn('chapters',scope<3?T.allVolumes:T.allChapters))+'<div class="ds-list"></div><div class="ds-end"></div>'
     grow(tray,Array.from({length:to-from},(_,i)=>from+i),rows)
    }else if(!list.length)tray.innerHTML=heads||noHit(found)
    else{
-    const what=found.kind==='number'?(found.ref&&!found.open?title(data.text(list[0]))+' '+found.ref.n+': '+several(list.length,'Fassung','Fassungen'):several(list.length,'Treffer','Treffer')):several(count,'Treffer','Treffer')
-    tray.label=what+(found.kind==='text'?' für „'+brief(query,24)+'“':'')
-    tray.innerHTML=heads+sectionHead(what)+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="Das sind die '+list.length+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer."':'')+'></div>'
+    const what=()=>found.kind==='number'?(found.ref&&!found.open?title(data.text(list[0]))+' '+found.ref.n+': '+T.versions(list.length):T.hits(list.length)):T.hits(count)
+    tray.label=()=>found.kind==='text'?T.hitsFor(what(),brief(query,24)):what()
+    tray.innerHTML=heads+sectionHead(what())+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="'+T.best(list.length)+'"':'')+'></div>'
     grow(tray,list,rows)
    }
   }
   if(entered)fresh(tray)
-  liveStatus(!query?'':several(found.count||found.list.length,'Treffer','Treffer'))
+  liveStatus(!query?'':T.hits(found.count||found.list.length))
   refreshMini()
   if(commit)input.blur()
   return
  }
  const i=found.list[0],d=data.text(i)
- const mark=d.id+tongue(d)
+ const mark=frontMark(d)
  const changed=now.hidden||now.dataset.track!==mark
  index=i
  const ref=found.ref
- note.innerHTML=trail?btn('toTrail',ico('back')+'<span>'+str(trail.label)+'</span>','ds-correct ds-trail'):
-  ref?.fuzzy?btn('acceptName',ico('search')+'Meintest du „'+shortName[d.b]+' '+d.n+'“?'+ico('right'),'ds-correct'):
-  ref?.link?'<div class="ds-link">'+ico('check')+'Link erkannt · '+shortName[d.b]+' '+d.n+'</div>':''
+ note.innerHTML=trail?btn('toTrail',ico('back')+'<span>'+str(trail.label())+'</span>','ds-correct ds-trail'):
+  ref?.fuzzy?btn('acceptName',ico('search')+T.didYouMean(T.short[d.b]+' '+d.n)+ico('right'),'ds-correct'):
+  ref?.link?'<div class="ds-link">'+ico('check')+T.linkFound(T.short[d.b]+' '+d.n)+'</div>':''
  tray.hidden=true;now.hidden=false
  if(changed){
   now.dataset.track=mark
@@ -462,7 +474,7 @@ function chooseHit(id){
  const d=pick(id),tray=$('.ds-matches'),page=$('.hs-page')
  if(tray&&!tray.hidden)trail=tray.label?{text:directText,scroll:page.scrollTop,rows:tray.shown,list:tray.list,label:tray.label,asked,scope,chapter}:null
  discover=false
- showDirect(d.n?((scope<0?shortName[d.b]+' ':'')+d.n):'',true,id)
+ showDirect(fieldFor(d),true,id)
  page.scrollTop=0
 }
 function toTrail(){
@@ -555,8 +567,8 @@ function openLong(id,play=false,part='resume'){
  reader=id;remember(id)
  clearTimeout(toastID);$('.hs-note').classList.remove('hs-shown')
  const head='<div class="lr-grip" aria-hidden="true"></div><header class="lr-top">'+book(d.b)+
- '<div class="lr-meta"><h2>'+title(d)+'</h2><span>'+(d.n?where(d)+'<span class="chapter"> · '+d.at.split(',')[0]+'</span>':d.at)+'</span></div>'+favBtn(d)+rb('collapse','close','Schließen','lr-x')+'</header><div class="lr-progress"><i></i></div>'
- const text='<div class="lr-body"><div class="lr-scroll" role="region" aria-label="Lesebereich">'+readerText(d)+'</div><div class="lr-thumb" aria-hidden="true"></div></div>'
+ '<div class="lr-meta"><h2>'+title(d)+'</h2><span>'+(d.n?where(d)+'<span class="chapter"> · '+d.at.split(',')[0]+'</span>':d.at)+'</span></div>'+favBtn(d)+rb('collapse','close',T.close,'lr-x')+'</header><div class="lr-progress"><i></i></div>'
+ const text='<div class="lr-body"><div class="lr-scroll" role="region" aria-label="'+T.reading+'">'+readerText(d)+'</div><div class="lr-thumb" aria-hidden="true"></div></div>'
  const bottom='<div class="lr-footer">'+footer(d)+'</div>'
  layer.innerHTML='<section class="lr-pane" role="dialog" aria-modal="true" aria-label="'+title(d)+' · '+where(d)+'">'+head+text+bottom+'</section>'
  settle()
@@ -591,11 +603,11 @@ function collapseLong(){
   settle();pages.inert=false
   if(tab===2||screen==='history')render(0,$('.hs-page').scrollTop)
    else if($('.wh-current:not([hidden])')&&currentPage().id===reader&&$('.wh-reader')){
-    if($('.wh-current').dataset.track!==reader+tongue(currentPage()))render(0,$('.hs-page').scrollTop)
+    if($('.wh-current').dataset.track!==frontMark(currentPage()))render(0,$('.hs-page').scrollTop)
    }
    if($('.wh-current:not([hidden])')&&currentPage().id===reader&&$('.lr-expand')){
     const c=$('.lr-expand')
-    const label=places.get(reader)>.06?'Weiterlesen':currentPage().n?'Ganzen Hadith lesen':'Textstelle lesen'
+    const label=readLabel(currentPage())
     c.innerHTML=ico('book')+label+ico('right')
     c.setAttribute('aria-label',label)
    }
@@ -646,24 +658,24 @@ host.addEventListener('keydown',e=>{
 
 function readerText(d){
  const l=tongue(d),more=d.more
- const languages=d.hasRu&&data.ready('ru')?'<div class="lr-tongue" role="group" aria-label="Sprache der Übersetzung">'+[['de','Deutsch'],['ru','Русский']].map(([k,name])=>btn('tongue:'+k,name,'','aria-pressed="'+(k===l)+'"')).join('')+'</div>':'<h3>'+(d.excerpt?'Deutsch · Auszug':'Deutsch')+'</h3>'
- const brief=more.s&&l==='de'&&d.de.length>700?'<div class="lr-brief"><h3>Kurz gesagt</h3><p>'+str(more.s)+'</p>'+(more.p?.length?'<ul>'+more.p.map(x=>'<li>'+str(x)+'</li>').join('')+'</ul>':'')+'</div>':''
- const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">Schwach überliefert</em><span>Gelehrte stufen diese Überlieferung als nicht gesichert ein.</span></div>':''
- const chain=more.c||more.a?'<details class="lr-chain"><summary><span>Überlieferungskette</span>'+ico('down')+'</summary>'+(more.c?'<p>'+more.c.map(str).join(' <i>→</i> ')+'</p>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
- const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?'Einstufung: '+d.grade:'',about(d)].filter(Boolean)
+ const languages=d.hasRu&&data.ready('ru')?'<div class="lr-tongue" role="group" aria-label="'+T.textLanguage+'">'+[['de','Deutsch'],['ru','Русский']].map(([k,name])=>btn('tongue:'+k,name,'','lang="'+k+'" aria-pressed="'+(k===l)+'"')).join('')+'</div>':'<h3>'+(d.excerpt?T.excerptOf:T.only.de)+'</h3>'
+ const brief=more.s&&l==='de'&&ui==='de'&&d.de.length>700?'<div class="lr-brief"><h3>'+T.brief+'</h3><p>'+str(more.s)+'</p>'+(more.p?.length?'<ul>'+more.p.map(x=>'<li>'+str(x)+'</li>').join('')+'</ul>':'')+'</div>':''
+ const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">'+T.weak+'</em><span>'+T.weakWhy+'</span></div>':''
+ const chain=more.c||more.a?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary>'+(more.c?'<p>'+more.c.map(str).join(' <i>→</i> ')+'</p>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
+ const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',about(d),missing(d)].filter(Boolean)
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
- '<div class="lr-language">'+languages+btn('jump:ar','Zum Original'+ico('down'),'lr-jump')+'</div><div'+(l==='ru'?' lang="ru"':'')+'>'+paragraphHTML(d,l)+'</div></div>'+
- '<div class="lr-ar"><div class="lr-language"><h3>Arabisch</h3>'+btn('jump:de','Zur Übersetzung'+ico('down'),'lr-jump')+'</div><div lang="ar" dir="rtl">'+paragraphHTML(d,'ar')+'</div></div>'+chain+
- '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">Quelle ansehen '+ico('external')+'</a>':'')+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
+ '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
+ '<div class="lr-ar"><div class="lr-language"><h3>'+T.arabic+'</h3>'+btn('jump:de',T.toTranslation+ico('down'),'lr-jump')+'</div><div lang="ar" dir="rtl">'+paragraphHTML(d,'ar')+'</div></div>'+chain+
+ '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+T.source+' '+ico('external')+'</a>':'')+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
 }
 function paragraphHTML(d,l){
  const speech=l!=='ar'&&track(d.id).cue&&track(d.id).lang===l
- const lines=voice.split(d.raw(l),l).map(data.signs)
+ const lines=voice.split(d.raw(l),l).map(t=>data.signs(t,l))
  // cut exactly like the spoken text, so every paragraph can be tapped
  const same=speech&&track(d.id).cue.length===lines.length
  return lines.map((t,i)=>{
   const text=highlight(t,l)
-  return same?'<p>'+btn('speak:'+i,text,'tp-pass','aria-label="Ab Absatz '+(i+1)+' anhören. '+str(t)+'"')+'</p>':'<p>'+text+'</p>'
+  return same?'<p>'+btn('speak:'+i,text,'tp-pass','aria-label="'+T.from(i+1)+' '+str(t)+'"')+'</p>':'<p>'+text+'</p>'
  }).join('')
 }
 function setTongue(l){
@@ -677,7 +689,7 @@ function setTongue(l){
  readProgress();refreshMini();progress()
  $('.lr-tongue [aria-pressed=true]')?.focus({preventScroll:true})
 }
-const footer=d=>player(d).slice(0,-6)+rb('share','share','Teilen','lr-share')+'</div>'
+const footer=d=>player(d).slice(0,-6)+rb('share','share',T.share,'lr-share')+'</div>'
 let followVoice=false
 function prepareReading(sc,part){
  const manual=()=>{followVoice=false}
@@ -712,7 +724,7 @@ function syncVoice(s){
  if(status===sc.dataset.voice)return
  sc.dataset.voice=status
  const label=$('.lr-footer .hs-times span:nth-child(2)')
- label.textContent=i<0?'Absatz antippen':'Absatz '+(i+1)+' von '+cues.length
+ label.textContent=i<0?T.tap:T.part(i+1,cues.length)
  const passages=all('.lr-scroll .tp-pass')
  passages.forEach((el,k)=>{
   if(k===i)el.setAttribute('aria-current','true')
@@ -835,17 +847,17 @@ function paintSeek(canvas,state,f,soft){
 }
 function frontPlayer(d){
  const song=track(d.id)
- const tools='<div class="wh-tools">'+btn('sendcard',ico('share'),'hd-fav','aria-label="Teilen"')+favBtn(d)+'</div>'
+ const tools='<div class="wh-tools">'+btn('sendcard',ico('share'),'hd-fav','aria-label="'+T.share+'"')+favBtn(d)+'</div>'
  const main=scope<0||d.b>2?title(d):brief(d.topic,54)
  const meta=scope<0||d.b>2?brief(details(d),88):where(d)
  const heading=btn('read:'+d.id,'<h2>'+main+'</h2><span>'+meta+'</span>','hd-track','aria-haspopup="dialog"')
- const shuttle='<div class="wh-seek"><canvas class="tp-field" width="1080" height="204" aria-hidden="true"></canvas><span class="tp-bubble" aria-hidden="true"></span><input class="wh-range cursor-interaction" aria-label="Wiedergabeposition" type="range" min="0" max="1000" value="0"></div>'
+ const shuttle='<div class="wh-seek"><canvas class="tp-field" width="1080" height="204" aria-hidden="true"></canvas><span class="tp-bubble" aria-hidden="true"></span><input class="wh-range cursor-interaction" aria-label="'+T.position+'" type="range" min="0" max="1000" value="0"></div>'
  const timer='<div class="wh-seconds"><span>0:00</span><span>'+time(Math.round(song.sec))+'</span></div>'
  const lone=scope===4
- const controls=lone?'<div class="hd-knobs solo">'+playBtn(d,true)+'</div>':'<div class="hd-knobs">'+btn('song:-1',ico('prior'),'','aria-label="Vorheriger Text"')+playBtn(d,true)+btn('song:1',ico('next'),'','aria-label="Nächster Text"')+'</div>'
+ const controls=lone?'<div class="hd-knobs solo">'+playBtn(d,true)+'</div>':'<div class="hd-knobs">'+btn('song:-1',ico('prior'),'','aria-label="'+T.previous+'"')+playBtn(d,true)+btn('song:1',ico('next'),'','aria-label="'+T.next+'"')+'</div>'
  const line='<div class="tp-timing">'+shuttle+timer+'</div>'
  const top='<div class="tp-header">'+heading+tools+'</div>'
- return '<section class="hd-album tp-fokus" aria-label="Audioplayer">'+top+line+controls+'</section>'
+ return '<section class="hd-album tp-fokus" aria-label="'+T.player+'">'+top+line+controls+'</section>'
 }
 function scrubFeedback(){
  if(!scrubbing)return
@@ -910,7 +922,7 @@ function liveFront(){
  const here=currentPage().id===current
  const on=here&&(!audio.paused||scrubbing?.resume)
  album.classList.toggle('audible',on)
- album.querySelector('.hs-play').setAttribute('aria-label',on?'Pause':'Anhören')
+ album.querySelector('.hs-play').setAttribute('aria-label',on?T.pause:T.play)
  drawFlow()
  return here
 }
@@ -951,19 +963,19 @@ function swapSong(step){
 }
 function playBtn(d,light=false){
  const active=current===d.id&&!audio.paused
- return rb('play:'+d.id,active?'pause':'play',active?'Pause':title(d)+' · '+where(d)+' vorlesen','hs-play'+(light||active?' hs-lit':''),'data-song="'+d.id+'"')
+ return rb('play:'+d.id,active?'pause':'play',active?T.pause:T.playText(title(d)+' · '+where(d)),'hs-play'+(light||active?' hs-lit':''),'data-song="'+d.id+'"')
 }
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function player(d){
  const song=track(d.id)
- return '<div class="hs-player hs-glass">'+playBtn(d,true)+'<div class="hs-wavebox"><div class="hs-wave"><canvas class="ds-mini" aria-hidden="true" width="1080" height="204"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Wiedergabeposition" class="cursor-interaction"></div><div class="hs-times"><span>0:00</span><span>'+(song.lang==='ru'?'Русский':'Deutsch')+'</span><span>'+time(Math.round(song.sec))+'</span></div></div></div>'
+ return '<div class="hs-player hs-glass">'+playBtn(d,true)+'<div class="hs-wavebox"><div class="hs-wave"><canvas class="ds-mini" aria-hidden="true" width="1080" height="204"></canvas><input type="range" min="0" max="1000" value="0" aria-label="'+T.position+'" class="cursor-interaction"></div><div class="hs-times"><span>0:00</span><span>'+T.only[song.lang]+'</span><span>'+time(Math.round(song.sec))+'</span></div></div></div>'
 }
 function refreshMini(){
  const d=pick(current)
  mini.hidden=liveFront()||!d||screen!=='tab'||!layer.hidden||audio.paused&&!!$('.hd-landing')
  mini.className='hs-glass'
  if(!mini.hidden){
-  if(mini.dataset.songid!==current)mini.innerHTML=btn('read:'+current,book(d.b)+info(title(d),where(d)),'hs-item')+playBtn(d,true)+rb('stop','close','Wiedergabe beenden','hs-tiny')+'<div class="hs-bar"><i></i></div>'
+  if(mini.dataset.songid!==current)mini.innerHTML=btn('read:'+current,book(d.b)+info(title(d),where(d)),'hs-item')+playBtn(d,true)+rb('stop','close',T.stop,'hs-tiny')+'<div class="hs-bar"><i></i></div>'
   mini.dataset.songid=current
  }else{mini.dataset.songid='';mini.innerHTML=''}
  all('[data-song]').forEach(b=>{
@@ -972,7 +984,7 @@ function refreshMini(){
   if(b.dataset.icon!==icon){b.innerHTML=ico(icon);b.dataset.icon=icon}
   b.classList.toggle('hs-lit',on||!!b.closest('.hs-player,aside'))
   const t=pick(b.dataset.song)
-  b.setAttribute('aria-label',on?'Pause':title(t)+' · '+where(t)+' vorlesen')
+  b.setAttribute('aria-label',on?T.pause:T.playText(title(t)+' · '+where(t)))
  })
 }
 function progress(){
@@ -1022,8 +1034,7 @@ function toggle(id){
  })
 }
 function trouble(why){
- const ru=audio.track?.lang==='ru'
- announce(why==='NoVoice'?(ru?'Auf diesem Gerät fehlt eine russische Stimme.':'Auf diesem Gerät fehlt eine deutsche Stimme.'):why==='NoSpeech'?'Dieses Gerät kann nicht vorlesen.':'Vorlesen klappt gerade nicht. Bitte noch einmal antippen.',3600)
+ announce(why==='NoVoice'?T.noVoice[audio.track?.lang==='ru'?'ru':'de']:why==='NoSpeech'?T.noSpeech:T.noSound,3600)
 }
 let progressLoop
 function follow(){
@@ -1038,26 +1049,27 @@ audio.onended=()=>stop(true)
 audio.ontrouble=trouble
 
 function library(){
- const lib=i=>btn('select:'+i,volume(i)+'<span>'+books[i][0]+'</span><small>'+amount(i)+'</small>','hd-cover')
- return '<h1 class="hs-title">Bibliothek</h1><div class="wh-shelf">'+heading('Hadith-Sammlungen')+'<div class="hd-books">'+[0,1,2].map(lib).join('')+'</div>'+heading('Bücher')+'<div class="hd-books">'+[3,4].map(lib).join('')+'</div></div>'
+ // al-Buchari stays in one line
+const lib=i=>btn('select:'+i,volume(i)+'<span>'+T.titles[i].replace(/\S+-\S+/,'<nobr>$&</nobr>')+'</span><small>'+amount(i)+'</small>','hd-cover')
+ return '<h1 class="hs-title">'+T.nav[1]+'</h1><div class="wh-shelf">'+heading(T.collections)+'<div class="hd-books">'+[0,1,2].map(lib).join('')+'</div>'+heading(T.shelf)+'<div class="hd-books">'+[3,4].map(lib).join('')+'</div></div>'
 }
 function backBar(label,right=''){
- return '<header class="hs-top">'+rb('back','back','Zurück')+'<b>'+label+'</b>'+right+'</header>'
+ return '<header class="hs-top">'+rb('back','back',T.back)+'<b>'+label+'</b>'+right+'</header>'
 }
 function favorites(){
- return '<h1 class="hs-title">Favoriten</h1>'+(fav.length?entries(fav.map(pick),true):empty('bookmark','Noch keine Favoriten','Mit dem Lesezeichen speicherst du einen Hadith oder eine Textstelle.',btn('tab:0','Zur Suche','hs-action')))
+ return '<h1 class="hs-title">'+T.nav[2]+'</h1>'+(fav.length?entries(fav.map(pick),true):empty('bookmark',T.noFavourites,T.noFavouritesText,btn('tab:0',T.toSearch,'hs-action')))
 }
 function timeline(){
- return backBar('',history.length?btn('erase',ico('trash')+'Löschen','hs-clear'):'')+'<h1 class="hs-title">Verlauf</h1>'+(history.length?entries(history.map(pick)):empty('clock','Verlauf ist leer','Hier findest du die zuletzt geöffneten Texte.',btn('tab:0','Zur Suche','hs-action')))
+ return backBar('',history.length?btn('erase',ico('trash')+T.erase,'hs-clear'):'')+'<h1 class="hs-title">'+T.past+'</h1>'+(history.length?entries(history.map(pick)):empty('clock',T.noPast,T.noPastText,btn('tab:0',T.toSearch,'hs-action')))
 }
 
 function entries(list,full=false){
- return list.map(d=>'<div class="hs-entry">'+btn('read:'+d.id,book(d.b)+info(title(d),details(d),full?'<span class="hs-ex">'+str(brief(shown(d).slice(lead(shown(d))),110))+'</span>':''),'hs-item')+playBtn(d)+'</div>').join('')
+ return list.map(d=>'<div class="hs-entry">'+btn('read:'+d.id,book(d.b)+info(title(d),details(d),full?'<span class="hs-ex" lang="'+tongue(d)+'">'+str(brief(shown(d).slice(lead(shown(d))),110))+'</span>':''),'hs-item')+playBtn(d)+'</div>').join('')
 }
 function showSources(){
- const list=books.map((d,i)=>btn('select:'+i,book(i)+info(d[0],d[1]+' · '+amount(i))+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
- const reset=scope>=0?btn('expandScope',ico('search')+'Überall suchen','hs-action hs-soft'):''
- showSheet('sources','Wo möchtest du suchen?',list+reset)
+ const list=T.titles.map((name,i)=>btn('select:'+i,book(i)+info(name,T.authors[i]+' · '+amount(i))+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
+ const reset=scope>=0?btn('expandScope',ico('search')+T.everywhere,'hs-action hs-soft'):''
+ showSheet('sources',T.whereTo,list+reset)
 }
 function render(direction=0,restorePos=0){
  clearTimeout(recentTask);clearTimeout(debounce)
@@ -1119,10 +1131,11 @@ function goBack(){
  }
  if(directText||discover){discover=false;showDirect('',true);return}
 }
+const sheetHTML=(label,body)=>'<div role="dialog" aria-modal="true" aria-label="'+label+'" class="hs-sheet"><header><h2>'+label+'</h2>'+rb('dismiss','close',T.close)+'</header>'+body+'</div>'
 function showSheet(kind,label,body){
  clearTimeout(toastID);$('.hs-note').classList.remove('hs-shown');modalKind=kind
  lastButton=document.activeElement
- sheet.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+label+'" class="hs-sheet"><header><h2>'+label+'</h2>'+rb('dismiss','close','Schließen')+'</header>'+body+'</div>'
+ sheet.innerHTML=sheetHTML(label,body)
  settle();sheet.hidden=false;pages.inert=true;dock.inert=true;layer.inert=true
  sheet.querySelector('button').focus({preventScroll:true})
 }
@@ -1165,7 +1178,7 @@ function makeImage(d){
  const g=ctx.createLinearGradient(0,0,0,655);g.addColorStop(0,'#20283a47');g.addColorStop(1,'#2c3038');ctx.fillStyle=g;ctx.fillRect(0,0,1080,655)
  ctx.fillStyle='#b4d7ff';ctx.font='580 38px HSInter,sans-serif';ctx.fillText('HadithSuche',94,120)
  ctx.font='600 71px HSInter,sans-serif';ctx.fillStyle='#ebf1fa';ctx.fillText(title(d),90,287,906)
- ctx.font='460 36px HSInter,sans-serif';ctx.fillText(where(d)+(d.excerpt?'   ·   Auszug':'')+(d.weak?'   ·   schwach überliefert':''),94,365)
+ ctx.font='460 36px HSInter,sans-serif';ctx.fillText(where(d)+(d.excerpt?'   ·   '+T.excerpt:'')+(d.weak?'   ·   '+T.weakSmall:''),94,365)
  ctx.font=de
  a.forEach((s,i)=>ctx.fillText(s,94,500+i*70))
  ctx.font=ar;ctx.textAlign='right';ctx.direction='rtl'
@@ -1179,16 +1192,16 @@ let shareImage
 const nl=String.fromCharCode(10)
 function shareText(){
  const d=pick(reader)
- return [title(d)+' · '+where(d)+(d.excerpt?' · Auszug':''),shown(d),d.ar,credit(d),d.weak?'Einstufung: '+d.grade:'',about(d),d.url].filter(Boolean).join(nl+nl)
+ return [title(d)+' · '+where(d)+(d.excerpt?' · '+T.excerpt:''),shown(d),d.ar,credit(d),d.weak?T.graded(d.grade):'',about(d),d.url].filter(Boolean).join(nl+nl)
 }
 function share(){
  shareImage=makeImage(pick(reader))
  const image=shareImage.toDataURL('image/png')
- const preview='<div class="share-scroll" role="region" aria-label="Zitatkarte mit Übersetzung und Original" tabindex="0"><img class="hs-sharepic" alt="Zitatkarte: '+str(named(pick(reader)))+'" src="'+image+'"></div>'
- const sendBtn=navigator.share?btn('send',ico('share')+'Teilen …','hs-action hs-mainact'):''
- const copy=btn('copy',ico('copy')+'Text kopieren','hs-action hs-soft')
- const download='<a class="hs-action cursor-interaction'+(navigator.share?' hs-soft':'')+'" download="HadithSuche-'+reader+'.png" href="'+image+'">'+ico('save')+'Bild sichern</a>'
- showSheet('share','Teilen',preview+'<div class="hs-actions">'+sendBtn+copy+download+'</div>')
+ const preview='<div class="share-scroll" role="region" aria-label="'+T.card+'" tabindex="0"><img class="hs-sharepic" alt="'+str(T.cardOf(named(pick(reader))))+'" src="'+image+'"></div>'
+ const sendBtn=navigator.share?btn('send',ico('share')+T.shareTo,'hs-action hs-mainact'):''
+ const copy=btn('copy',ico('copy')+T.copy,'hs-action hs-soft')
+ const download='<a class="hs-action cursor-interaction'+(navigator.share?' hs-soft':'')+'" download="HadithSuche-'+reader+'.png" href="'+image+'">'+ico('save')+T.save+'</a>'
+ showSheet('share',T.share,preview+'<div class="hs-actions">'+sendBtn+copy+download+'</div>')
  const sc=$('.share-scroll')
  const edge=()=>sc.classList.toggle('has-more',sc.scrollHeight-sc.clientHeight-sc.scrollTop>5)
  sc.addEventListener('scroll',edge,{passive:true})
@@ -1201,7 +1214,7 @@ async function send(){
   const files=[new File([blob],'HadithSuche.png',{type:'image/png'})]
   if(navigator.canShare?.({files}))await navigator.share({files,title:'HadithSuche'})
   else await navigator.share({text:shareText()})
- }catch(e){if(e.name!=='AbortError')announce('Bitte Text kopieren oder Bild sichern.')}
+ }catch(e){if(e.name!=='AbortError')announce(T.shareFailed)}
 }
 async function copyText(){
  try{await navigator.clipboard.writeText(shareText())}
@@ -1209,10 +1222,10 @@ async function copyText(){
   const el=document.createElement('textarea')
   el.value=shareText();el.style.cssText='position:absolute;inset:10%;width:80%;background:#151516;color:white;z-index:10;padding:14px'
   sheet.append(el);el.select()
-  try{if(!document.execCommand('copy'))throw Error()}catch{announce('Text zum Kopieren markiert');el.onblur=()=>el.remove();return}
+  try{if(!document.execCommand('copy'))throw Error()}catch{announce(T.marked);el.onblur=()=>el.remove();return}
   el.remove()
  }
- announce('Text kopiert')
+ announce(T.copied)
 }
 host.addEventListener('input',ev=>{
  if(!ev.target.matches('.wh-range')||scrubbing)return
@@ -1287,6 +1300,7 @@ host.addEventListener('click',ev=>{
   case 'chapters':closeChapter();break
   case 'toTrail':toTrail();break
   case 'tongue':setTongue(arg);break
+  case 'ui':setLanguage(arg);break
   case 'help':showHelp();break
   case 'begin':closeSheet();break
   case 'expandScope':clearScope(true);break
@@ -1316,12 +1330,12 @@ host.addEventListener('click',ev=>{
     button.innerHTML=ico('bookmark',saved);button.setAttribute('aria-pressed',saved)
    }
    anim(el.firstChild,[{transform:'scale(.7)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],340)
-   persist();announce(saved?'In Favoriten gespeichert':'Aus Favoriten entfernt');break
+   persist();announce(saved?T.saved:T.removed);break
   }
   case 'history':
    pageScroll[tab]=$('.hs-page').scrollTop;discover=false;screen='history';render(1);break
   case 'back':goBack();break
-  case 'erase':showSheet('erase','Suchverlauf löschen?',small('Alle Einträge im Verlauf werden entfernt. Deine Favoriten bleiben erhalten.')+'<div class="hs-actions">'+btn('dismiss','Abbrechen','hs-action hs-soft')+btn('confirm','Löschen','hs-action')+'</div>');break
+  case 'erase':showSheet('erase',T.eraseAsk,small(T.eraseText)+'<div class="hs-actions">'+btn('dismiss',T.cancel,'hs-action hs-soft')+btn('confirm',T.erase,'hs-action')+'</div>');break
   case 'confirm':history=[];persist();closeSheet(true);render();break
   case 'dismiss':closeSheet();break
   case 'share':share();break
@@ -1334,48 +1348,64 @@ host.addEventListener('click',ev=>{
 const line=(icon,a,b)=>'<div class="hs-tip"><span class="hs-tipicon">'+ico(icon)+'</span><p><strong>'+a+'</strong>'+b+'</p></div>'
 const installed=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches
 const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)
-const install=()=>iphone&&!installed?line('phone','Als App behalten','Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“.'):''
-const basics=()=>line('search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.')+
- line('listen','Anhören','Tippe auf den großen Knopf. Im Lesebereich kannst du jeden Absatz antippen und ab dort hören.')+
- line('bookmark','Merken','Das Lesezeichen legt einen Hadith unter Favoriten ab.')
-function showWelcome(){
- showSheet('welcome','Willkommen',small('Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch.')+basics()+install()+'<div class="hs-actions">'+btn('begin','Los geht’s','hs-action hs-mainact')+'</div>')
+const install=()=>iphone&&!installed?line(...T.install):''
+const basics=()=>T.tips.map(x=>line(...x)).join('')
+const sheets={
+ welcome:()=>[T.welcome,langSwitch()+small(T.welcomeText)+basics()+install()+'<div class="hs-actions">'+btn('begin',T.begin,'hs-action hs-mainact')+'</div>'],
+ help:()=>[T.howTo,langSwitch()+basics()+line(...T.browse)+install()+
+ '<h3 class="hs-tiphead">'+T.goodToKnow+'</h3>'+T.facts.map(small).join('')+
+ '<a class="hs-choice cursor-interaction" href="https://t.me/AufHadithSuche_bot" target="_blank" rel="noopener noreferrer"><span class="hs-dot">'+ico('chat')+'</span>'+info(...T.bot)+ico('external')+'</a>']
 }
-function showHelp(){
- showSheet('help','So geht’s',basics()+line('books','Stöbern','In der Bibliothek findest du jede Sammlung nach Büchern geordnet.')+install()+
- '<h3 class="hs-tiphead">Gut zu wissen</h3>'+
- '<p class="hs-small">Nach dem ersten Laden funktioniert alles ohne Internet. Favoriten und Verlauf bleiben nur auf diesem Gerät.</p>'+
- '<p class="hs-small">Vorgelesen wird mit der Stimme deines iPhones. Kein Ton? Schalte den Lautlos-Modus aus. Wenn der Bildschirm gesperrt wird, macht sie eine Pause. Eine schönere Stimme lädst du unter Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen.</p>'+
- '<p class="hs-small">ﷺ heißt „Friede und Segen seien auf ihm“, (r.a.) „möge Allah mit ihm oder ihr zufrieden sein“, (a.s.) „Friede sei auf ihm“.</p>'+
- '<p class="hs-small">„Schwach überliefert“ bedeutet, dass Gelehrte die Überlieferung nicht als gesichert einstufen. „Sinngemäße Übersetzung“ gibt den Sinn wieder, nicht jedes Wort.</p>'+
- '<p class="hs-small">Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.</p>'+
- '<a class="hs-choice cursor-interaction" href="https://t.me/AufHadithSuche_bot" target="_blank" rel="noopener noreferrer"><span class="hs-dot">'+ico('chat')+'</span>'+info('HadithSuche bei Telegram','Derselbe Bestand als Bot')+ico('external')+'</a>')
+const showWelcome=()=>showSheet('welcome',...sheets.welcome()),showHelp=()=>showSheet('help',...sheets.help())
+// Builds the first screen anew; an open welcome or help stays open and changes with it.
+function refresh(){
+ const pane=$('.hs-sheet'),make=sheets[modalKind]
+ render(0,$('.hs-page').scrollTop)
+ if(sheet.hidden)return
+ dock.inert=true
+ if(!make)return
+ const at=pane.scrollTop
+ sheet.innerHTML=sheetHTML(...make())
+ $('.hs-sheet').style.animation='none';$('.hs-sheet').scrollTop=at
+}
+// The whole program in the other language: same page, same text, same search.
+function setLanguage(l){
+ if(ui===l)return
+ if(current)stop()
+ const ref=!chosen&&scope<0&&referenceQuery(directText)
+ ui=lang=l;view='';T=words[l]
+ data.language(l);dress();persist();populate()
+ if(chosen)directText=fieldFor(pick(chosen))
+ else if(ref&&ref.b>=0&&!ref.link&&!ref.fuzzy)directText=T.short[ref.b]+' '+ref.n
+ plain=chosen?trail?.asked?.text||'':directText.trim()
+ refresh();settle()
+ $(sheet.hidden?'.hs-langbtn':'.hs-lang [aria-pressed=true]')?.focus({preventScroll:true})
 }
 
 const gate=$('.hs-start')
 async function start(){
- const first=['core','find','ar'],total=first.reduce((n,k)=>n+data.files[k][1],0)
+ const first=['core','find','ar',...(lang==='ru'?['ru']:[])],total=first.reduce((n,k)=>n+data.files[k][1],0)
  const bar=gate.querySelector('i'),text=gate.querySelector('p')
  let have=0,late=0
  gate.classList.remove('hs-failed')
- text.textContent='Hadithe werden geladen …'
+ text.textContent=T.loading;gate.querySelector('small').textContent=T.once;gate.querySelector('button').textContent=T.again
  const step=n=>{
   have+=n
   const f=Math.min(1,have/total)
   bar.style.transform='scaleX('+f+')'
-  if(late)text.textContent='Hadithe werden geladen … '+Math.round(f*100)+' %'
+  if(late)text.textContent=T.loading+' '+Math.round(f*100)+' %'
  }
  const wait=setTimeout(()=>{late=1;gate.classList.add('hs-slow')},450)
  try{await Promise.all(first.map(k=>data.load(k,step)))}
  catch(e){
   clearTimeout(wait)
   gate.classList.add('hs-failed')
-  text.textContent=navigator.onLine===false?'Keine Verbindung. Beim ersten Öffnen wird einmal Internet gebraucht.':'Das Laden hat nicht geklappt. Bitte versuche es noch einmal.'
+  text.textContent=navigator.onLine===false?T.offline:T.failed
   return
  }
  clearTimeout(wait)
  index=data.index('b52')
- try{restore(JSON.parse(localStorage.getItem(key)))}catch{}
+ try{restore(before)}catch{}
  populate();render()
  gate.classList.add('hs-gone')
  setTimeout(()=>gate.remove(),420)
@@ -1384,9 +1414,10 @@ async function start(){
 }
 // Russian texts, summaries and chains follow while the first screen can already be used.
 async function rest(){
+ const late=!data.ready('ru')
  try{await data.load('ru');await data.load('more')}
  catch{addEventListener('online',rest,{once:true});return}
- if(lang==='ru'&&tab===0&&layer.hidden&&sheet.hidden&&!$('.ds-input:focus'))render(0,$('.hs-page').scrollTop)
+ if(late&&lang==='ru'&&tab===0&&layer.hidden&&(sheet.hidden||sheets[modalKind])&&!$('.ds-input:focus'))refresh()
  else if(directText&&$('.ds-matches:not([hidden]) > .hs-small'))showDirect(directText)
  dispatchEvent(new Event('hadith-ready'))
 }
