@@ -34,20 +34,26 @@
       <div class="lr-layer" hidden></div>
       <section class="hs-dialog" hidden></section>
       <output class="hs-note" aria-live="polite"></output>
+      <div class="hs-start"><svg viewBox="0 0 34 32" fill="none" aria-hidden="true"><path d="M2.5 9v14.3c5.8-.5 10 1.1 14.5 4 4.5-2.9 8.7-4.5 14.5-4V9" stroke="#90c6ff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 4.8v14m4.7-12v13.6m4.8-11.1v13.2m4.8-15.7v13.6m4.7-15.6v14" stroke="#d4eaff" stroke-width="2.55" stroke-linecap="round"/></svg><h1>HadithSuche</h1><div class="hs-startbar"><i></i></div><p>Hadithe werden geladen …</p><small>Nur beim ersten Mal, etwa 12 MB. Danach geht alles ohne Internet.</small><button type="button">Erneut versuchen</button></div>
       <div class="hs-homebar" aria-hidden="true"></div>
       <audio preload="none" playsinline></audio>
     </div>
   </div>
 </div>
 </div><link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="interface.css"><script src="demo.js"></script>
+<link rel="stylesheet" href="interface.css">
+<link rel="stylesheet" href="full.css">
+<script src="data/files.js"></script>
+<script src="search.js"></script>
+<script src="data.js"></script>
+<script src="voice.js"></script>
 <script src="app.js"></script>
+<script src="app-shell.js"></script>
 <script>
 if(window.visualViewport){
  const adapt=()=>document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height)+'px')
  visualViewport.addEventListener('resize',adapt)
 }
 </script>
-<script src="app-shell.js"></script>
 </body>
 </html>

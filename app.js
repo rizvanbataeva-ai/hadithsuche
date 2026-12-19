@@ -1,17 +1,19 @@
+// Based on the approved design in site/app.js, extended for the complete collections.
 (()=>{
 'use strict'
 const host=document.getElementById('wh-app')
-let snapshot=window.openai?.widgetState?.privateContent||{}
-const items=window.hadithDemo.items
-const music=window.hadithDemo.music
-const variant=2
 const $=sel=>host.querySelector(sel), all=sel=>Array.from(host.querySelectorAll(sel))
-const display=$('.hs-display'), pages=$('main'),nav=$('nav'), dock=$('.hs-dock'), sheet=$('.hs-dialog'), mini=$('aside'), audio=$('audio')
+if(!window.HadithVoice||!window.HadithSearch||typeof DecompressionStream!=='function'){
+ $('.hs-start').innerHTML='<h1>HadithSuche</h1><p>Dieses Gerät braucht eine neuere iOS-Version (mindestens 16.4). Bitte aktualisiere es unter Einstellungen, Allgemein, Softwareupdate.</p>'
+ return
+}
+const data=window.hadithData,voice=window.HadithVoice,finder=window.HadithSearch
+const display=$('.hs-display'), pages=$('main'),nav=$('nav'), dock=$('.hs-dock'), sheet=$('.hs-dialog'), mini=$('aside'), audio=new voice.Player($('audio'))
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 
 
 const ink=$('.hs-silk')
-let index=items.findIndex(d=>d.id==="b52")
+let index=0
 function paint(){
  const c=ink.getContext('2d')
  c.setTransform(3,0,0,3,0,0)
@@ -27,7 +29,7 @@ function paint(){
  haze(336,815,174,'#659bda13','#6493d700')
   const raw=c.getImageData(0,0,ink.width,ink.height)
  for(let p=0;p<raw.data.length;p+=4){
-  const n=(rnd()-.5)*(variant===0&&p<ink.width*4200?11:4)
+  const n=(rnd()-.5)*4
   raw.data[p]+=n;raw.data[p+1]+=n;raw.data[p+2]+=n
  }
  c.putImageData(raw,0,0)
@@ -56,12 +58,21 @@ function ico(key,solid=false){
  const fill=solid||key==='play'||key==='pause'
  return '<svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="'+(fill?'currentColor':'none')+'" stroke="'+(fill?'none':'currentColor')+'" stroke-width="'+(['down','right','back','arrow'].includes(key)?2.15:1.75)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
 }
+const bookArt={}
 function book(b){
- const levels=[8,10,12,8,6][b]
- let work=''
- for(let i=0;i<levels;i++) work+='<g transform="rotate('+360*i/levels+' 56 65)"><path d="M56 65q-12-10 0-24 12 14 0 24Zm0-29 1.6 2-1.6 2-1.6-2Z" stroke-width="1.25"/></g>'
- for(let y of [16,111])for(let x=22;x<92;x+=7) work+='<path d="M'+x+' '+y+'l3 3-3 3-3-3Z" fill="currentColor" stroke="none"/>'
- return '<span class="hs-book" aria-hidden="true" data-b="'+b+'"><svg viewBox="0 0 100 130" fill="none" stroke="currentColor"><path d="M6 12h8m-8 5h8M6 110h8m-8 5h8" stroke-width="2"/><rect x="17" y="6" width="77" height="116" rx="3" stroke-width="1.6"/><path stroke-width="1.8" d="M20 13h71M20 24h71M20 108h71M20 101h71M21 25q12 0 12 8H77q2-8 13-8v76q-12 0-13-7H33q0 7-12 7Z"/><g transform="translate(0 -8) scale(1 1.1)">'+work+'</g><circle cx="56" cy="63" r="3" fill="currentColor"/></svg></span>'
+ if(!bookArt[b]){
+  const probe=document.createElement('span')
+  probe.className='hs-book';probe.dataset.b=b;display.append(probe)
+  const tone=getComputedStyle(probe).color
+  probe.remove()
+  const levels=[8,10,12,8,6][b]
+  let work=''
+  for(let i=0;i<levels;i++) work+='<g transform="rotate('+360*i/levels+' 56 65)"><path d="M56 65q-12-10 0-24 12 14 0 24Zm0-29 1.6 2-1.6 2-1.6-2Z" stroke-width="1.25"/></g>'
+  for(let y of [16,111])for(let x=22;x<92;x+=7) work+='<path d="M'+x+' '+y+'l3 3-3 3-3-3Z" fill="'+tone+'" stroke="none"/>'
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130" width="200" height="260" fill="none" stroke="'+tone+'"><path d="M6 12h8m-8 5h8M6 110h8m-8 5h8" stroke-width="2"/><rect x="17" y="6" width="77" height="116" rx="3" stroke-width="1.6"/><path stroke-width="1.8" d="M20 13h71M20 24h71M20 108h71M20 101h71M21 25q12 0 12 8H77q2-8 13-8v76q-12 0-13-7H33q0 7-12 7Z"/><g transform="translate(0 -8) scale(1 1.1)">'+work+'</g><circle cx="56" cy="63" r="3" fill="'+tone+'"/></svg>'
+  bookArt[b]='<span class="hs-book" aria-hidden="true" data-b="'+b+'"><img alt="" src="data:image/svg+xml,'+encodeURIComponent(svg)+'"></span>'
+ }
+ return bookArt[b]
 }
 
 const iconPath={
@@ -69,6 +80,10 @@ const iconPath={
  sliders:'M3 5h18M6 12h12m-9 7h6',
  next:'M5 5.2v13.6L16 12Zm13.5-.3v14.2',prior:'M19 5.2v13.6L8 12ZM5.5 4.9v14.2',
  wave:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+ help:'M8.2 8.6a3.9 3.9 0 1 1 5.7 3.5c-1.2.7-1.9 1.5-1.9 3M12 19.4v.2',
+ listen:'M4 9.5v5h3.6L12.5 19V5L7.6 9.5ZM16 9a4.2 4.2 0 0 1 0 6m2.6-8.7a8 8 0 0 1 0 11.4',
+ phone:'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5ZM10.8 18.6h2.4',
+ chat:'M21 4.2 2.8 11.3l6 2.1m12.2-9.2-3.2 15.4-9-6.2m12.2-9.2L8.8 13.4v5.9l3.2-3.6',
  tiles:'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5H3zm11-1h6a1 1 0 0 1 1 1v5h-7zM3 14h7v7H4a1 1 0 0 1-1-1zm11 0h7v6a1 1 0 0 1-1 1h-6z'
 }
 Object.assign(paths,iconPath)
@@ -89,7 +104,7 @@ function volume(i){
  return '<span class="hd-copy" style="--deep:'+colors[0]+';--cloth:'+colors[1]+';--foil:'+colors[2]+'"><svg viewBox="0 0 103 150" fill="none" stroke="currentColor" stroke-width=".54" aria-hidden="true"><rect x="11" y="5" width="87" height="138" stroke-width=".92"/><rect x="17" y="13" width="75" height="121"/><path d="M1 7h7M1 11h7M1 132h7M1 136h7M1 40h7M1 108h7M20 63Q21 61 24 61H34Q37 58 41 59Q53 46 68 59Q73 58 76 61H85L89 64V84L85 87H76Q73 90 68 89Q54 101 41 89Q37 90 34 87H24L20 84Z" stroke-width="1"/>'+ornament+'</svg><span lang="ar" dir="rtl">'+['صحيح البخاري','صحيح مسلم','سنن أبي داود','كتاب التوحيد','مجموع الفتاوى'][i]+'</span></span>'
 }
 
-const longText=d=>d.de.length>205||d.ar.replace(/\p{M}/gu,'').length>135
+const longText=d=>shown(d).length>205||d.ar.replace(/\p{M}/gu,'').length>135
 const layer=$('.lr-layer'),places=new Map()
 let opener=null,drag=null,outgoing=false
 const brief=(s,n)=>{
@@ -103,55 +118,66 @@ const books=[
  ['Kitab at-Tauhid','Muhammad ibn ʿAbd al-Wahhāb','kitab at tawhid tauhid tawheed tauheed kitabut tauhid kitabuttauhid التوحيد'],
  ['Madschmuʿ al-Fatawa','Ibn Taimiyya','majmu majmoo majmū madschmu madshmu madjmu fatwa fatawa fatawaa fatava ibn taymiyya مجموع الفتاوى']
 ]
-const pick=id=>items.find(d=>d.id===id)
+const pick=id=>{const i=data.index(id);return i<0?undefined:data.text(i)}
+// language of the translation: what the reader chose, or the language of the search
+let lang='de',view=''
+const tongue=d=>(view||lang)==='ru'&&d.hasRu&&data.ready('ru')?'ru':'de'
+const shown=d=>d[tongue(d)]
+const number=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.')
+const several=(n,one,many)=>number(n)+' '+(n===1?one:many)
 const str=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,t,c='',extra='')=>'<button type="button" class="cursor-interaction '+c+'" data-do="'+a+'" '+extra+'>'+t+'</button>'
 const rb=(a,i,label,c='',more='')=>btn(a,ico(i),'hs-round '+c,'aria-label="'+label+'" '+more)
 const small=(txt)=>'<p class="hs-small">'+txt+'</p>'
 const title=d=>books[d.b][0]
 const where=d=>d.n?'Hadith '+d.n:d.at
-const details=d=>where(d)+' · '+d.topic
+const details=d=>d.b===3?d.at+' · '+d.kind:where(d)+' · '+d.topic
+const named=d=>title(d)+(d.n?' '+d.n:'')
+const credit=d=>d.by?'Überliefert von '+d.by:books[d.b][1]
+const about=d=>tongue(d)==='ru'?(d.ruAi?'Примерный перевод':''):d.free?'Sinngemäße Übersetzung':''
 const info=(a,b,c='')=>'<span class="hs-info"><strong>'+a+'</strong><small>'+b+'</small>'+c+'</span>'
 const heading=(a,b='')=>'<div class="hs-blockhead"><h2>'+a+'</h2>'+b+'</div>'
 const empty=(icon,a,b,c='')=>'<div class="hs-empty">'+ico(icon)+'<h3>'+a+'</h3><p>'+b+'</p>'+c+'</div>'
 const clean=x=>x.toLowerCase().replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss').normalize('NFD').replace(/[\p{M}’'ʿʾ‘]/gu,'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/(\p{L})([0-9])/gu,'$1 $2').replace(/[^\p{L}0-9]+/gu,' ').trim()
 const short=x=>x.replaceAll(' ','')
-const choose=d=>d.b>2?1:0
-
-const playlist=items.map(d=>d.id)
-const currentPage=()=>items[index]||items[0]
-const defaultHistory=['b10','m55','d48','f10','t1','b1']
-let history=defaultHistory.slice(),fav=['b13','f10'],tab=0,mode=0,scope=-1,screen='tab',reader='',modalKind='',current='',lastButton=null,toastID,closing=false
-let directText='',directTerm='',recentTask=0,debounce=0,chosen='',discover=false, origin=null
+const currentPage=()=>data.text(index)
+let history=[],fav=[],tab=0,scope=-1,chapter=-1,screen='tab',reader='',modalKind='',current='',lastButton=null,toastID,closing=false
+let directText='',recentTask=0,debounce=0,chosen='',discover=false,origin=null,welcomed=false
+let asked=null      // words of the last search {terms,lang,text}, they are marked in the texts
+let trail=null      // the list a text was opened from, for the way back
+let chapterTop=0
 const pageScroll=[0,0,0], positions=new Map(), lastTerms=new Map()
-const key='hadithsuche.linie.v1'
-const restore=s=>{
+const key='hadithsuche.v2'
+function restore(s){
  if(!s)return
- if(Number.isInteger(s.index)&&items[s.index]&&layer.hidden)index=s.index
- const valid=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&pick(x))
- if(valid(s.history))history=s.history
- if(valid(s.fav))fav=s.fav
- if(s.lastMode===0||s.lastMode===1)mode=s.lastMode
+ const valid=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&pick(x)):[]
+ history=valid(s.history);fav=valid(s.fav)
+ if(s.lang==='ru')lang='ru'
+ if(typeof s.last==='string'&&pick(s.last))index=data.index(s.last)
+ welcomed=!!s.welcomed
 }
-try{restore(window.openai?.widgetState?.privateContent?.[key]||JSON.parse(localStorage.getItem(key)))}catch{}
 function persist(){
- const privateContent={...snapshot,[key]:{history,fav,lastMode:mode,index}};snapshot=privateContent
- if(window.openai?.setWidgetState){window.openai.setWidgetState({modelContent:null,privateContent}).catch(()=>{})}
- else{try{localStorage.setItem(key,JSON.stringify(privateContent[key]))}catch{}}
+ try{localStorage.setItem(key,JSON.stringify({history,fav,lang,last:data.id(index),welcomed}))}catch{}
 }
-window.addEventListener('openai:set_globals',ev=>{
- const saved=ev.detail?.globals?.widgetState?.privateContent?.[key]
- if(saved&&JSON.stringify(saved)!==JSON.stringify({history,fav,lastMode:mode,index})){
-  restore(saved);scope=-1;directText='';chosen='';render()
- }
-})
-function announce(text){
+function announce(text,ms=1800){
  const note=$('.hs-note')
  note.textContent=text;note.classList.add('hs-shown')
- clearTimeout(toastID);toastID=setTimeout(()=>note.classList.remove('hs-shown'),1800)
+ clearTimeout(toastID);toastID=setTimeout(()=>note.classList.remove('hs-shown'),ms)
 }
 function anim(el,frames,dur=410,easing='cubic-bezier(.16,.88,.17,1)'){
  if(!reduce&&el?.animate)return el.animate(frames,{duration:dur,easing})
+}
+// Card and list stay in the page for good. Moving them as a whole made all their buttons dead now and
+// then (Chromium, when opened during the movement), so only their new content moves.
+function fresh(box){
+ for(const el of [...box.children].slice(0,12))anim(el,[{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],210)
+}
+// Parts that are locked or unlocked while they still move can stay dead for the finger in some browsers.
+function settle(){
+ for(const a of display.getAnimations?.({subtree:true})||[]){
+  if(window.CSSAnimation&&a instanceof CSSAnimation||a.effect?.target?.closest('.hs-dialog,.hs-start'))continue
+  try{a.finish()}catch{}
+ }
 }
 function appear(el){
  anim(el,[{opacity:.15,transform:'translateY(6px)'},{opacity:1,transform:'none'}],275)
@@ -201,112 +227,80 @@ function referenceQuery(raw){
  if(maybe.length===1)return {b:maybe[0],n,fuzzy:true}
  return null
 }
-function matches(value,category,filterBy=-1){
- const list=items.filter(d=>choose(d)===category&&(filterBy<0||d.b===filterBy))
- const ref=category?null:referenceQuery(value)
- if(ref)return list.filter(d=>d.b===ref.b&&(d.n===ref.n||d.n.replace(/[a-z]$/,'')===ref.n))
- const text=clean(value)
- if(!text)return list
- const words=text.split(' ').filter(x=>!['al','nr','no','hadith','hadis','nummer','sahih','sunan','abu','abi','at','ut','band','seite','buch','kapitel'].includes(x))
- const number=words.find(x=>/^[0-9]/.test(x))
- return list.map(d=>{
-  if(number&&d.n&&d.n!==number&&d.n.replace(/[a-z]/g,'')!==number)return [d,0]
-  const source=clean(books[d.b].join(' '))
-  const speech=clean(d.de+' '+d.ar)
-  const content=clean([d.topic,d.by,d.n,d.at].join(' '))+' '+source+' '+speech
-  if(content.includes(text)||short(content).includes(short(text)))return [d,100]
-  if(!words.length)return [d,0]
-  const score=words.filter(t=>content.includes(t)||short(source).includes(t)).length/words.length
-  return [d,score>=((words.length>4)?.6:1)?score:0]
- }).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).map(r=>r[0])
+// a search can start with a collection: "Buchari Geduld"
+function sourceOf(text){
+ const m=clean(text).match(/^(?:(?:sahih|sunan) )?(?:(?:al|abu|abi) )?(\p{L}+) (.+)$/u)
+ if(!m)return -1
+ const b=collectionTerms.findIndex(names=>names.includes(m[1]))
+ return b===1&&!/^\s*sahih/i.test(text)?-1:b
 }
-
-// Filtered and global searches share the same number handling and text matching.
-function queryMain(text){
- const ref=referenceQuery(text)
- const fragment=clean(text).replace(/^(al|аль) /,'')
- const pool=items.filter(d=>scope<0||scope===d.b)
- const prefix=(list)=>{list.prefixOnly=true;return list}
- if(!fragment)return []
- if(fragment.length<2&&!ref&&!/[0-9]/.test(fragment)){
-  const group=pool.filter(d=>clean(books[d.b][0]).split(' ').some(x=>x.startsWith(fragment)))
-  return Object.assign(group.length?group:pool,{prefixOnly:true})
- }
+function lookup(text){
+ const ref=referenceQuery(text),fragment=clean(text).replace(/^(al|аль) /,'')
+ if(!fragment)return {list:[],kind:'none'}
  if(ref){
-  const found=matches(text,0,scope)
-  if(found.length||ref.link)return found
-  return prefix(pool.filter(d=>d.b===ref.b&&d.n.startsWith(ref.n)))
+  if(ref.b<0)return {list:[],kind:'link'}
+  const list=data.number(ref.b,ref.n)
+  if(list.length||ref.link)return {list,kind:'number',ref}
+  return {list:data.startsWith(ref.b,ref.n),kind:'number',ref,open:true}
  }
- if(/^\d+[a-z]?$/.test(fragment)&&scope<3){
-  const exact=pool.filter(d=>d.n===fragment||d.n.replace(/[a-z]$/,'')===fragment)
-  return exact.length?exact:prefix(pool.filter(d=>d.n.startsWith(fragment)))
+ const digits=fragment.replace(/(^| )(hadith|hadis|nummer|nr|no|хадис|номер)(?= |$)/g,'').trim()
+ if(/^\d+ ?[a-z]?$/.test(digits)&&scope<3){
+  const n=digits.replace(' ',''),cols=scope<0?[0,1,2]:[scope]
+  const list=cols.flatMap(b=>data.number(b,n))
+  if(list.length)return {list,kind:'number',n}
+  return {list:cols.flatMap(b=>data.startsWith(b,n,20)),kind:'number',n,open:true}
  }
- const cols=collectionTerms.map((names,i)=>names.some(n=>n.startsWith(fragment))?i:-1)
- const names=pool.filter(d=>cols.includes(d.b))
- if(names.length)return prefix(names)
- const list=matches(text,0,scope).concat(matches(text,1,scope))
- if(!list.length&&fragment.length>=3){
-  const b=collectionTerms.findIndex(names=>names.some(n=>oneEdit(fragment,n)))
-  if(b>=0)return prefix(pool.filter(d=>d.b===b))
- }
- return fragment.length<3?prefix(list):list
+ if(fragment.length<2)return {list:[],kind:'short'}
+ let cols=[]
+ if(scope<0&&fragment.length>2)cols=[0,1,2,3,4].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(books[i][0]+' '+books[i][2]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
+ const from=sourceOf(text),words=from<0?text:text.replace(/^\s*(?:(?:sahih|sunan)\s+)?(?:(?:al|abu|abi)[\s-]+)?[\p{L}’'‘-]+\s+/iu,'')
+ const l=finder.langOf(words),engine=data.engine(l)
+ if(!engine)return {list:[],kind:'wait'}
+ const [a,z]=data.range(from<0?scope:from)
+ const r=engine.search(words,{from:a,to:z})
+ if(!r.hits.length&&scope<0&&!cols.length&&fragment.length>3)cols=[0,1,2].filter(i=>collectionTerms[i].some(n=>oneEdit(fragment,n)))
+ return {list:r.hits,count:r.count,terms:r.terms,lang:l,kind:'text',cols}
 }
-function matchRange(t,term){
- if(!term||clean(term).length<2)return null
- const chars=[],offsets=[]
- let pos=0
- for(const c of t){
-  const end=pos+c.length
-  if(/\p{M}/u.test(c)){if(offsets.length)offsets.at(-1).end=end}
-  else{
-   const unit=clean(c)||' '
-   if(unit!==' '||chars.at(-1)!==' ')for(const u of unit){chars.push(u);offsets.push({start:pos,end})}
-  }
-  pos=end
+const wrap=(t,spots,from,to)=>{
+ let out='',at=from
+ for(const [i,j] of spots){
+  if(j<=from||i>=to||i<at)continue
+  out+=str(t.slice(at,i))+'<mark>'+str(t.slice(i,j))+'</mark>';at=j
  }
- const needle=clean(term),i=chars.join('').indexOf(needle)
- return i<0||!offsets[i+needle.length-1]?null:[offsets[i].start,offsets[i+needle.length-1].end]
+ return out+str(t.slice(at,to))
 }
-function highlight(t,term='',limit=Infinity){
- const range=matchRange(t,term)
- if(!range)return str(brief(t,limit))
- const [i,j]=range
- const from=i>limit*.54?t.lastIndexOf(' ',Math.max(0,i-Math.round(limit*.32)))+1:0
- const edge=t.indexOf(' ',Math.max(j,from+limit-7))
- const to=edge<0||t.length<=limit?t.length:edge
- return (from?'… ':'')+str(t.slice(from,i))+'<mark>'+str(t.slice(i,j))+'</mark>'+str(t.slice(j,to))+(to<t.length?' …':'')
+const spotsIn=(t,l)=>asked?.lang===l?finder.marks(t,asked.terms,l):[]
+// Where the words of the Prophet begin: short previews skip "X berichtete, dass …".
+const lead=t=>{const i=t.slice(0,260).search(/[„«“"‚]/);return i>0&&t.length-i>40?i:0}
+function highlight(t,l,limit=Infinity,start=0){
+ const spots=spotsIn(t,l)
+ if(t.length-start<=limit*1.12)return wrap(t,spots,start,t.length)
+ let from=start
+ if(spots.length){
+  // the part with the most different words of the search
+  let most=0,first=spots[0][0]
+  spots.slice(0,240).forEach(([i],k)=>{
+   const near=new Set()
+   for(let j=k;j<spots.length&&spots[j][1]<i+limit*.8;j++)near.add(t.slice(...spots[j]).toLowerCase())
+   if(near.size>most){most=near.size;first=i}
+  })
+  if(first<start)from=first<limit*.6?0:t.lastIndexOf(' ',Math.max(0,first-limit*.2))+1
+  else if(first>start+limit*.6)from=t.lastIndexOf(' ',first-Math.round(limit*.25))+1
+ }
+ let to=t.length-from<=limit*1.12?t.length:t.indexOf(' ',from+limit)
+ if(to<0)to=t.length
+ return (from>0&&from!==start?'… ':'')+wrap(t,spots,from,to).replace(/[,،.]$/,'')+(to<t.length?' …':'')
 }
 function excerpt(d){
- const term=directTerm
- const long=longText(d)
- let ar=highlight(d.ar,term),de=highlight(d.de,term)
- if(long){
-  // Use matching paragraphs for the original and the translation.
-  const part=(lang,i)=>d[lang].slice(d.stops[lang][i],d.stops[lang][i+1]).trim()
-  const at=d.stops?d.stops.de.findIndex((_,i)=>matchRange(part('de',i),term)||matchRange(part('ar',i),term)):-1
-  if(at<0&&d.id==='b52'){
-   ar=str(d.ar.split(' ').slice(0,6).join(' ')).replace('، ','،<br>')+' …'
-   de=str(d.de.split(' ').slice(0,13).join(' ').replace(/,$/,''))+' …'
-  }else{
-   const snippet=(lang,n)=>{
-    const sample=at<0?d[lang]:part(lang,at)
-    if(matchRange(sample,term))return highlight(sample,term,n)
-    return highlight(sample,'',n)
-   }
-   ar=snippet('ar',67);de=snippet('de',92)
-   if(at===3&&d.id==='b52'&&matchRange(part('de',3).split('. ').slice(-2).join('. '),term)){
-    const german=part('de',3),arabic=part('ar',3)
-    de='… '+highlight(german.split('. ').slice(-2).join('. '),term)
-    ar='… '+str(arabic.slice(arabic.lastIndexOf('،')+1).trim())
-   }
-  }
- }
- const credit=d.by?'Überliefert von '+d.by:books[d.b][1]+' · Quelle'
- const label=long?(places.get(d.id)>.06&&lastTerms.get(d.id)===term&&!term.match(/\p{Script=Arabic}/u)?'Weiterlesen':d.n?'Ganzen Hadith lesen':'Textstelle lesen'):credit
- const alt=long?label:'Quelle und Details · '+credit
- return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+'" data-entry="'+d.id+'" aria-label="Original und Übersetzung">'+
+ const l=tongue(d),long=longText(d)
+ const ar=highlight(d.ar,'ar',long?74:Infinity,long?lead(d.ar):0)
+ const text=highlight(d[l],l,long?104:Infinity,long?lead(d[l]):0)
+ const label=long?(places.get(d.id)>.06?'Weiterlesen':d.n?'Ganzen Hadith lesen':'Textstelle lesen'):credit(d)
+ const alt=long?label:'Quelle und Details · '+label
+ const note=(d.weak?'<em class="hs-weak">Schwach überliefert</em>':'')+(about(d)?'<span>'+about(d)+'</span>':'')
+ return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="Original und Übersetzung">'+
  '<div class="wh-words">'+btn('original:'+d.id,ar,'wh-ar','dir="rtl" lang="ar" aria-label="Arabisches Original öffnen"')+
- '<i aria-hidden="true"></i>'+btn('translation:'+d.id,de,'wh-de')+'</div>'+
+ '<i aria-hidden="true"></i>'+btn('translation:'+d.id,text,'wh-de',l==='ru'?'lang="ru"':'')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
  btn('read:'+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+'</section>'
 }
 const favBtn=d=>btn('mark:'+d.id,ico('bookmark',fav.includes(d.id)),'hd-fav','aria-label="Favorit" aria-pressed="'+fav.includes(d.id)+'"')
@@ -315,97 +309,175 @@ function wordmark(){
  return '<svg class="hs-logo" viewBox="0 0 34 32" fill="none" aria-hidden="true"><path d="M2.5 9v14.3c5.8-.5 10 1.1 14.5 4 4.5-2.9 8.7-4.5 14.5-4V9" stroke="#90c6ff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 4.8v14m4.7-12v13.6m4.8-11.1v13.2m4.8-15.7v13.6m4.7-15.6v14" stroke="#d4eaff" stroke-width="2.55" stroke-linecap="round"/></svg>'
 }
 function headingBar(){
- return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back','Zurück','return-scope')+btn('sources','<span>'+books[scope][0]+'</span>'+ico('down'),'scope-title'))+logBtn()+'</header>'
+ return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back','Zurück','return-scope')+btn('sources','<span>'+books[scope][0]+'</span>'+ico('down'),'scope-title'))+(scope<0?rb('help','help','Hilfe'):'')+logBtn()+'</header>'
 }
 function conceptFront(){
- const hint=scope<0?'Suche, z. B. Buchari 10':scope>=3?'Zitat oder Textstelle':'Hadith-Nr. oder Text'
+ const hint=scope<0?'Wort oder Nummer':scope>=3?'Zitat oder Textstelle':'Hadith-Nr. oder Text'
  const filter=btn('sources',ico('filter'),'hd-filter','aria-label="Sammlung oder Buch wählen" aria-haspopup="dialog"')
  const reset=btn('resetMain',ico('close'),'ds-reset','aria-label="Suche löschen"'+(directText?'':' hidden'))
  const input='<input type="text" class="ds-input" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="'+hint+'" placeholder="'+hint+'" dir="auto" value="'+str(directText)+'">'
  return '<div class="hd-landing'+(scope>=0?' scoped':'')+'">'+headingBar()+'<div class="hd-query" role="search"><div class="hd-find">'+ico('search')+input+reset+filter+'</div>'+btn('done','Fertig','end-search')+'</div><div class="ds-note"></div><div class="ds-matches" hidden></div><div class="wh-current" hidden></div><span class="sr-status" role="status"></span></div>'
 }
-function resultRows(list,term=''){
- const same=list.length>1&&list.every(d=>d.b===list[0].b)
- const numeric=(same||scope>=0)&&list[0]?.n
- const sorted=numeric?[...list].sort((a,b)=>parseInt(a.n)-parseInt(b.n)):list
- return sorted.map(d=>{
-  const line1=numeric||scope>=0?d.topic:title(d)
-  const line2=numeric?highlight(d.de,term,48):scope>=0?where(d):details(d)
-  const leading=numeric?'<span class="result-no">'+d.n+'</span>':book(d.b)
-  return btn('useHit:'+d.id,leading+info(line1,line2)+ico('right'),'hs-item ds-item')
+function row(i){
+ const d=data.text(i),inside=scope>=0,arabic=asked?.lang==='ar'
+ const l=arabic?'ar':tongue(d),t=d[l]
+ const weak=d.weak?'<em class="hs-weak">Schwach</em>':''
+ const line1=(inside?d.n?d.by||'Hadith '+d.n:d.kind:named(d))+weak
+ const text=highlight(t,l,118,asked&&spotsIn(t.slice(0,lead(t)),l).length?0:lead(t))
+ const leading=inside&&d.n?'<span class="result-no'+(d.n.length>4?' tight':'')+'">'+d.n+'</span>':book(d.b)
+ return btn('useHit:'+d.id,leading+info(line1,arabic?'<span lang="ar" dir="rtl">'+text+'</span>':text)+ico('right'),'hs-item ds-item')
+}
+const resultRows=ids=>ids.map(id=>row(data.index(id))).join('')
+const sourceRow=i=>btn('select:'+i,book(i)+info(books[i][0],amount(i)+' · Inhalt ansehen')+ico('right'),'hs-item ds-item')
+const amount=b=>b<3?several(data.size(b),'Hadith','Hadithe'):b===3?several(data.size(3),'Textstelle','Textstellen'):'1 Auszug'
+// the books of a collection
+function chapterRows(){
+ const names=data.chapters(scope)
+ return data.parts(scope).map(([ch,from,to])=>{
+  const c=names[ch]
+  let low=Infinity,high=0
+  if(scope<3)for(let i=from;i<to;i++){const n=parseInt(data.num(i));if(n<low)low=n;if(n>high)high=n}
+  const what=scope<3?several(to-from,'Hadith','Hadithe')+' · Nr. '+low+(high>low?' bis '+high:''):several(to-from,'Textstelle','Textstellen')
+  return btn('chapter:'+ch,'<span class="result-no">'+(c.no||'·')+'</span>'+info(c.name,what)+ico('right'),'hs-item ds-item ds-chapter')
  }).join('')
+}
+// Long lists grow while scrolling, so opening them is instant.
+let growing=null
+function grow(tray,list,rows){
+ growing?.disconnect();growing=null
+ const box=tray.querySelector('.ds-list'),end=tray.querySelector('.ds-end')
+ tray.list=list;tray.shown=0
+ const add=n=>{
+  const part=list.slice(tray.shown,tray.shown+n)
+  box.insertAdjacentHTML('beforeend',part.map(row).join(''));tray.shown+=part.length
+  if(tray.shown>=list.length){growing?.disconnect();growing=null;if(end.dataset.text)end.textContent=end.dataset.text}
+ }
+ add(rows)
+ if(tray.shown<list.length){
+  growing=new IntersectionObserver(seen=>{
+   if(!seen.some(x=>x.isIntersecting))return
+   add(30)
+   if(growing){growing.unobserve(end);growing.observe(end)}
+  },{root:$('.hs-page'),rootMargin:'1100px 0px'})
+  growing.observe(end)
+ }
 }
 function sectionHead(title,action=''){
  return '<div class="list-intro"><h2>'+title+'</h2>'+action+'</div>'
 }
+const chips=list=>'<div class="hs-chipline ds-chips">'+list.map(x=>btn('try:'+x,x)).join('')+'</div>'
+const EXAMPLES=['Absicht','Geduld','Eltern','Fasten','Buchari 52']
 function suggestions(){
- const list=scope<0?history.map(pick).slice(0,4):items.filter(d=>d.b===scope)
- const label=scope<0?'Zuletzt geöffnet':scope<3?'Hadithe':'Textstellen'
- const viewAll=scope<0&&history.length>4?btn('history','Alle'+ico('right')):''
- if(scope<0&&!list.length)return sectionHead('Beispiele')+resultRows([pick('b10'),pick('m55'),pick('f10')])
- return sectionHead(label,viewAll)+resultRows(list)
+ const viewAll=history.length>4?btn('history','Alle'+ico('right')):''
+ return sectionHead('Zum Ausprobieren')+chips(EXAMPLES)+(history.length?sectionHead('Zuletzt geöffnet',viewAll)+resultRows(history.slice(0,4)):'')
 }
-function noHit(){
- const samples=scope<0?[pick('b10'),pick('m55'),pick('f10')]:items.filter(d=>d.b===scope).slice(0,3)
- const action=scope>=0?btn('expandScope','Überall suchen','search-other'):''
- return empty('search','Kein Treffer','Die Vorschau enthält nur wenige Texte.',action)+sectionHead('Beispiele zum Ausprobieren')+resultRows(samples)
+function noHit(found){
+ let head='Kein Treffer',text='Versuche ein einzelnes Wort, zum Beispiel „Geduld“, oder eine Nummer wie „Buchari 52“.'
+ if(found.kind==='link')text='Erkannt werden Links von sunnah.com zu Buchari, Muslim und Abu Dawud.'
+ else if(found.kind==='number'){
+  const b=found.ref?found.ref.b:scope
+  head='Diese Nummer gibt es nicht'
+  if(b>=0&&b<3){const [a,z]=data.range(b);let top=0;for(let i=a;i<z;i++)top=Math.max(top,parseInt(data.num(i)));text=books[b][0]+' geht bis Nummer '+top+'.'}
+  else text='Prüfe die Zahl oder suche mit einem Wort.'
+ }
+ return empty('search',head,text,scope>=0?btn('expandScope','Überall suchen','search-other'):'')+sectionHead('Zum Ausprobieren')+chips(EXAMPLES)
 }
 function liveStatus(text){
  const node=$('.sr-status')
  if(node&&node.textContent!==text)node.textContent=text
 }
-function showDirect(text,commit=false,force=''){
+function showDirect(text,commit=false,force='',rows=40){
  const input=$('.ds-input')
  if(!input)return
  clearTimeout(recentTask);clearTimeout(debounce)
  const tray=$('.ds-matches'),now=$('.wh-current'),note=$('.ds-note')
- directText=text;chosen=force;directTerm=''
+ directText=text;chosen=force
  $('.ds-reset').hidden=!text
- input.value=text
+ if(input.value!==text)input.value=text
  const query=text.trim()
- note.innerHTML=''
- const scopeEntries=scope<0?[]:items.filter(d=>d.b===scope)
- const hits=force?[pick(force)]:query?queryMain(query):scopeEntries
- const ref=referenceQuery(query)
- if(!force&&(query?(hits.length!==1||hits.prefixOnly):scope>=0?hits.length!==1:discover)){
-  const group=hits.length>1&&hits.every(d=>d.b===hits[0].b)
-  const caption=group&&scope<0?title(hits[0]):hits.length+' Treffer'
-  const html=!query?suggestions():hits.length?sectionHead(caption)+resultRows(hits,query):noHit()
+ let found
+ if(force){found={list:[data.index(force)],one:true};asked=trail?.asked||null}
+ else{
+  trail=null
+  found=query?lookup(query):scope===4?{list:[data.range(4)[0]],one:true}:scope>=0?{list:[],kind:'browse'}:discover?{list:[],kind:'start'}:{list:[index],one:true}
+  asked=found.terms?{terms:found.terms,lang:found.lang,text:query}:null
+ }
+ view=asked&&asked.lang!=='ar'?asked.lang:''
+ if(!found.one&&(found.list.length!==1||found.open||found.cols?.length)){
+  const mark=[scope,chapter,found.kind,query,view||lang,found.kind==='start'?history.slice(0,5).join():''].join('|')
   const entered=tray.hidden
-  now.hidden=true;tray.hidden=false
-  if(tray.cache!==html){tray.innerHTML=html;tray.cache=html}
-  if(entered)appear(tray)
-  liveStatus(!query?'':hits.length+' Treffer')
+  now.hidden=true;tray.hidden=false;note.innerHTML=''
+  if(tray.mark!==mark||rows>tray.shown){
+   tray.mark=mark;tray.list=[];tray.shown=0;tray.label=''
+   growing?.disconnect();growing=null
+   const list=found.list,count=found.count||list.length
+   const heads=(found.cols||[]).map(sourceRow).join('')
+   if(found.kind==='start'||found.kind==='short')tray.innerHTML=suggestions()
+   else if(found.kind==='wait')tray.innerHTML=small('Die Suche wird vorbereitet …')
+   else if(found.kind==='browse'&&chapter<0){
+    const n=data.parts(scope).length
+    tray.innerHTML=sectionHead(scope<3?several(n,'Buch','Bücher'):several(n,'Kapitel','Kapitel'))+chapterRows()
+   }else if(found.kind==='browse'){
+    const [,from,to]=data.parts(scope).find(p=>p[0]===chapter),name=data.chapters(scope)[chapter].name
+    tray.label=name
+    tray.innerHTML=sectionHead(str(name),btn('chapters',scope<3?'Alle Bücher':'Alle Kapitel'))+'<div class="ds-list"></div><div class="ds-end"></div>'
+    grow(tray,Array.from({length:to-from},(_,i)=>from+i),rows)
+   }else if(!list.length)tray.innerHTML=heads||noHit(found)
+   else{
+    const what=found.kind==='number'?(found.ref&&!found.open?title(data.text(list[0]))+' '+found.ref.n+': '+several(list.length,'Fassung','Fassungen'):several(list.length,'Treffer','Treffer')):several(count,'Treffer','Treffer')
+    tray.label=what+(found.kind==='text'?' für „'+brief(query,24)+'“':'')
+    tray.innerHTML=heads+sectionHead(what)+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="Das sind die '+list.length+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer."':'')+'></div>'
+    grow(tray,list,rows)
+   }
+  }
+  if(entered)fresh(tray)
+  liveStatus(!query?'':several(found.count||found.list.length,'Treffer','Treffer'))
   refreshMini()
   if(commit)input.blur()
   return
  }
- const d=hits[0]||currentPage()
- const changed=now.hidden||now.dataset.track!==d.id
- directTerm=query
- index=playlist.indexOf(d.id)
- if(ref?.fuzzy)note.innerHTML=btn('acceptName',ico('search')+'Meintest du „'+shortName[d.b]+' '+d.n+'“?'+ico('right'),'ds-correct')
- if(ref?.link)note.innerHTML='<div class="ds-link">'+ico('check')+'Link erkannt · '+shortName[d.b]+' '+d.n+'</div>'
+ const i=found.list[0],d=data.text(i)
+ const mark=d.id+tongue(d)
+ const changed=now.hidden||now.dataset.track!==mark
+ index=i
+ const ref=found.ref
+ note.innerHTML=trail?btn('toTrail',ico('back')+'<span>'+str(trail.label)+'</span>','ds-correct ds-trail'):
+  ref?.fuzzy?btn('acceptName',ico('search')+'Meintest du „'+shortName[d.b]+' '+d.n+'“?'+ico('right'),'ds-correct'):
+  ref?.link?'<div class="ds-link">'+ico('check')+'Link erkannt · '+shortName[d.b]+' '+d.n+'</div>':''
  tray.hidden=true;now.hidden=false
  if(changed){
-  now.dataset.track=d.id
+  now.dataset.track=mark
   now.innerHTML=frontPlayer(d)+excerpt(d)
-  if(query)anim(now,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],195)
+  if(query)fresh(now)
  }else $('.wh-reader').outerHTML=excerpt(d)
  liveStatus(title(d)+' · '+details(d))
  refreshMini();progress()
- if(query){
+ if(query||force){
   const save=()=>{if(currentPage().id===d.id&&directText===text&&screen==='tab'&&tab===0)remember(d.id)}
   if(commit)save();else recentTask=setTimeout(save,1250)
  }
  if(commit)input.blur()
 }
 function chooseHit(id){
- const d=pick(id)
- const text=d.n?((scope<0?shortName[d.b]+' ':'')+d.n):d.topic
- discover=false;showDirect(text,true,id)
- $('.hs-page').scrollTop=0
+ const d=pick(id),tray=$('.ds-matches'),page=$('.hs-page')
+ if(tray&&!tray.hidden)trail=tray.label?{text:directText,scroll:page.scrollTop,rows:tray.shown,list:tray.list,label:tray.label,asked,scope,chapter}:null
+ discover=false
+ showDirect(d.n?((scope<0?shortName[d.b]+' ':'')+d.n):'',true,id)
+ page.scrollTop=0
 }
+function toTrail(){
+ const t=trail
+ if(!t)return
+ chosen=''
+ showDirect(t.text,false,'',Math.max(40,t.rows))
+ $('.hs-page').scrollTop=t.scroll
+}
+function searchFor(text){discover=false;showDirect(text,true);$('.hs-page').scrollTop=0}
+function openChapter(ch){
+ chapterTop=$('.hs-page').scrollTop
+ chapter=ch;showDirect('',true);$('.hs-page').scrollTop=0
+}
+function closeChapter(){chapter=-1;showDirect('',true);$('.hs-page').scrollTop=chapterTop}
 function searchFocus(){
  const el=$('.ds-input')
  if(el)el.focus({preventScroll:true})
@@ -447,10 +519,7 @@ host.addEventListener('input',ev=>{
  clearTimeout(debounce);clearTimeout(recentTask)
  const value=field.value
  chosen='';directText=value;discover=!value.trim()
- const ref=referenceQuery(value)
- const mayContinue=ref&&!ref.link&&items.some(d=>d.b===ref.b&&d.n.startsWith(ref.n)&&/[0-9]/.test(d.n.charAt(ref.n.length)))
- if(mayContinue&&ev.inputType==='insertText')debounce=setTimeout(()=>{if(field.isConnected&&field.value===value)showDirect(value)},170)
- else showDirect(value)
+ debounce=setTimeout(()=>{if(field.isConnected&&field.value===value){showDirect(value);$('.hs-page').scrollTop=0}},value?110:0)
 })
 host.addEventListener('compositionend',ev=>{if(ev.target.matches('.ds-input'))showDirect(ev.target.value)})
 host.addEventListener('click',ev=>{
@@ -480,21 +549,17 @@ function openLong(id,play=false,part='resume'){
  if(!layer.hidden)return
  const d=pick(id)
  clearTimeout(recentTask)
- const needle=tab===0&&screen==='tab'&&$('.wh-current:not([hidden])')?.dataset.track===id?directTerm:''
+ if(!(tab===0&&screen==='tab'&&$('.wh-current:not([hidden])')&&currentPage().id===id)){asked=null;view=''}
  opener=document.activeElement
  if(current&&current!==id)stop()
  reader=id;remember(id)
  clearTimeout(toastID);$('.hs-note').classList.remove('hs-shown')
- const paragraphs=lang=>paragraphHTML(d,lang,needle)
- const group=(label,action,text)=>'<div class="lr-language"><h3>'+label+'</h3>'+btn('jump:'+action,text+ico('down'),'lr-jump')+'</div>'
  const head='<div class="lr-grip" aria-hidden="true"></div><header class="lr-top">'+book(d.b)+
- '<div class="lr-meta"><h2>'+title(d)+'</h2><span>'+(d.n?where(d)+'<span class="chapter"> · '+d.at+'</span>':d.at)+'</span></div>'+favBtn(d)+rb('collapse','close','Schließen','lr-x')+'</header><div class="lr-progress"><i></i></div>'
- const text='<div class="lr-body"><div class="lr-scroll" role="region" aria-label="Lesebereich"><div class="lr-de"><h2>'+d.topic+'</h2><div class="lr-credit">'+(d.by?'Überliefert von '+d.by:books[d.b][1])+'</div>'+
- group(d.excerpt?'Deutsch · Auszug':'Deutsch','ar','Zum Original')+paragraphs('de')+'</div>'+
- '<div class="lr-ar">'+group('Arabisch','de','Zur Übersetzung')+'<div lang="ar" dir="rtl">'+paragraphs('ar')+'</div></div>'+
- '<div class="lr-source">'+(d.n?'<div class="chapter-mobile">'+d.at+'</div>':'')+'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">Quelle ansehen '+ico('external')+'</a><small>Sinngemäße Übersetzung für die Vorschau</small></div></div><div class="lr-thumb" aria-hidden="true"></div></div>'
- const bottom='<div class="lr-footer">'+player(d).slice(0,-6)+rb('share','share','Teilen','lr-share')+'</div></div>'
+ '<div class="lr-meta"><h2>'+title(d)+'</h2><span>'+(d.n?where(d)+'<span class="chapter"> · '+d.at.split(',')[0]+'</span>':d.at)+'</span></div>'+favBtn(d)+rb('collapse','close','Schließen','lr-x')+'</header><div class="lr-progress"><i></i></div>'
+ const text='<div class="lr-body"><div class="lr-scroll" role="region" aria-label="Lesebereich">'+readerText(d)+'</div><div class="lr-thumb" aria-hidden="true"></div></div>'
+ const bottom='<div class="lr-footer">'+footer(d)+'</div>'
  layer.innerHTML='<section class="lr-pane" role="dialog" aria-modal="true" aria-label="'+title(d)+' · '+where(d)+'">'+head+text+bottom+'</section>'
+ settle()
  layer.hidden=false
  pages.inert=dock.inert=true
  display.classList.add('lr-open')
@@ -523,11 +588,14 @@ function collapseLong(){
  display.classList.remove('lr-open')
  const done=()=>{
   $('.lr-scroll').ro?.disconnect();outgoing=false;layer.hidden=true;layer.innerHTML=''
-  pages.inert=false
+  settle();pages.inert=false
   if(tab===2||screen==='history')render(0,$('.hs-page').scrollTop)
-   else if($('.wh-current:not([hidden])')?.dataset.track===reader&&$('.lr-expand')){
+   else if($('.wh-current:not([hidden])')&&currentPage().id===reader&&$('.wh-reader')){
+    if($('.wh-current').dataset.track!==reader+tongue(currentPage()))render(0,$('.hs-page').scrollTop)
+   }
+   if($('.wh-current:not([hidden])')&&currentPage().id===reader&&$('.lr-expand')){
     const c=$('.lr-expand')
-    const label=places.get(reader)>.06?'Weiterlesen':'Ganzen Hadith lesen'
+    const label=places.get(reader)>.06?'Weiterlesen':currentPage().n?'Ganzen Hadith lesen':'Textstelle lesen'
     c.innerHTML=ico('book')+label+ico('right')
     c.setAttribute('aria-label',label)
    }
@@ -576,42 +644,68 @@ host.addEventListener('keydown',e=>{
  if(shift){followVoice=false;e.preventDefault();sc.scrollBy({top:shift,behavior:reduce?'instant':'smooth'})}
 })
 
-function paragraphHTML(d,lang,needle){
- const lines=d.stops?d.stops[lang].map((at,i)=>d[lang].slice(at,d.stops[lang][i+1]||undefined).trim()):[d[lang]]
+function readerText(d){
+ const l=tongue(d),more=d.more
+ const languages=d.hasRu&&data.ready('ru')?'<div class="lr-tongue" role="group" aria-label="Sprache der Übersetzung">'+[['de','Deutsch'],['ru','Русский']].map(([k,name])=>btn('tongue:'+k,name,'','aria-pressed="'+(k===l)+'"')).join('')+'</div>':'<h3>'+(d.excerpt?'Deutsch · Auszug':'Deutsch')+'</h3>'
+ const brief=more.s&&l==='de'&&d.de.length>700?'<div class="lr-brief"><h3>Kurz gesagt</h3><p>'+str(more.s)+'</p>'+(more.p?.length?'<ul>'+more.p.map(x=>'<li>'+str(x)+'</li>').join('')+'</ul>':'')+'</div>':''
+ const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">Schwach überliefert</em><span>Gelehrte stufen diese Überlieferung als nicht gesichert ein.</span></div>':''
+ const chain=more.c||more.a?'<details class="lr-chain"><summary><span>Überlieferungskette</span>'+ico('down')+'</summary>'+(more.c?'<p>'+more.c.map(str).join(' <i>→</i> ')+'</p>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
+ const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?'Einstufung: '+d.grade:'',about(d)].filter(Boolean)
+ return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
+ '<div class="lr-language">'+languages+btn('jump:ar','Zum Original'+ico('down'),'lr-jump')+'</div><div'+(l==='ru'?' lang="ru"':'')+'>'+paragraphHTML(d,l)+'</div></div>'+
+ '<div class="lr-ar"><div class="lr-language"><h3>Arabisch</h3>'+btn('jump:de','Zur Übersetzung'+ico('down'),'lr-jump')+'</div><div lang="ar" dir="rtl">'+paragraphHTML(d,'ar')+'</div></div>'+chain+
+ '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">Quelle ansehen '+ico('external')+'</a>':'')+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
+}
+function paragraphHTML(d,l){
+ const speech=l!=='ar'&&track(d.id).cue&&track(d.id).lang===l
+ const lines=voice.split(d.raw(l),l).map(data.signs)
+ // cut exactly like the spoken text, so every paragraph can be tapped
+ const same=speech&&track(d.id).cue.length===lines.length
  return lines.map((t,i)=>{
-  const text=highlight(t,needle)
-  if(lang!=='de'||!music[d.id]?.cue)return '<p>'+text+'</p>'
-  return '<p>'+btn('speak:'+i,text,'tp-pass','aria-label="Ab Absatz '+(i+1)+' anhören. '+str(t)+'"')+'</p>'
+  const text=highlight(t,l)
+  return same?'<p>'+btn('speak:'+i,text,'tp-pass','aria-label="Ab Absatz '+(i+1)+' anhören. '+str(t)+'"')+'</p>':'<p>'+text+'</p>'
  }).join('')
 }
+function setTongue(l){
+ if(tongue(pick(reader))===l)return
+ if(current===reader)stop(true)
+ lang=l;view='';persist()
+ const d=pick(reader),sc=$('.lr-scroll')
+ sc.innerHTML=readerText(d);sc.scrollTop=0;sc.dataset.voice=''
+ $('.lr-footer').innerHTML=footer(d)
+ followVoice=true
+ readProgress();refreshMini();progress()
+ $('.lr-tongue [aria-pressed=true]')?.focus({preventScroll:true})
+}
+const footer=d=>player(d).slice(0,-6)+rb('share','share','Teilen','lr-share')+'</div>'
 let followVoice=false
 function prepareReading(sc,part){
  const manual=()=>{followVoice=false}
  for(const event of ['pointerdown','wheel','touchstart'])sc.addEventListener(event,manual,{passive:true})
  followVoice=part!=='ar'&&sc.scrollTop<$('.lr-ar').offsetTop-sc.clientHeight*.2
  const mark=sc.querySelector('mark')
- if(mark&&sc.scrollHeight-sc.clientHeight>64&&(part==='resume'&&(!places.get(reader)||lastTerms.get(reader)!==directTerm)||part==='ar'&&mark.closest('.lr-ar'))){
+ if(mark&&sc.scrollHeight-sc.clientHeight>64&&(part==='resume'&&(!places.get(reader)||lastTerms.get(reader)!==asked?.text)||part==='ar'&&mark.closest('.lr-ar'))){
   const node=mark.closest('.tp-pass,p')
   sc.scrollTop=Math.max(0,node.offsetTop-13)
   if(mark.closest('.lr-ar'))followVoice=false
  }
- lastTerms.set(reader,directTerm)
+ lastTerms.set(reader,asked?.text)
 }
 function sayFrom(i){
- const track=music[reader]
- if(!track?.cue||!Number.isFinite(track.cue[i]))return
+ const cue=track(reader).cue
+ if(!cue||!Number.isFinite(cue[i]))return
  if(window.getSelection?.()?.toString().trim()&&window.getSelection().anchorNode?.parentElement?.closest('.tp-pass'))return
  followVoice=true
  loadTrack(reader)
- audio.currentTime=track.cue[i]
+ audio.currentTime=track(reader).cue[i]+.01
  if(audio.paused)toggle(reader)
  progress()
 }
 function syncVoice(s){
- if(layer.hidden||!music[reader]?.cue)return
+ if(layer.hidden||!track(reader).cue)return
  const sc=$('.lr-scroll')
  if(!sc)return
- const cues=music[reader].cue
+ const cues=track(reader).cue
  const ready=s>0||current===reader&&!audio.paused||scrubbing?.id===reader
  const i=ready?cues.reduce((a,t,k)=>s>=t?k:a,0):-1
  const status=String(i)+(scrubbing?'seek':audio.paused?'pause':'on')
@@ -639,33 +733,22 @@ const surfaces=new WeakMap()
 let scrubbing=null,settleFrame=0
 function newSurface(canvas,track){
  const ctx=canvas.getContext('2d')
- const env=track.power.map((_,j,p)=>{
-  let sum=0,weight=0
-  for(let k=-13;k<=8;k++){
-   const w=bell(k/(k<0?6.2:3.75))
-   sum+=w*(p[j+k]||0);weight+=w
-  }
-  return clamp01(sum/(weight*73))
- })
- const state={ctx,track,env,prev:-1,depth:0,amp:0,phase:0,lastPos:-1,lastPlaying:false,pressAt:0,releaseAt:0,px:.5,v:0}
+ const state={ctx,track,prev:-1,depth:0,amp:0,phase:0,lastPos:-1,lastPlaying:false,pressAt:0,releaseAt:0,px:.5,v:0}
  surfaces.set(canvas,state)
  return state
 }
-function envelopeAt(env,t){
- if(t<0||t>=env.length-1)return 0
- const i=Math.floor(t),u=t-i
- return env[i]*(1-u)+env[i+1]*u
-}
+// the recording or the voice for a text; while something plays it keeps its language
+const track=id=>id===current&&audio.track?audio.track:voice.track(pick(id),tongue(pick(id)))
+const heldAt=id=>positions.get(track(id).key)||0
 function drawFlow(){
  const slider=$('.tp-field')
  if(!slider||slider.closest('[hidden]'))return
- const d=currentPage(),track=music[d.id]
+ const d=currentPage(),song=track(d.id)
  let state=surfaces.get(slider)
- if(!state||state.track!==track)state=newSurface(slider,track)
- const {env}=state
+ if(!state||state.track!==song)state=newSurface(slider,song)
  const held=scrubbing?.id===d.id
  const here=d.id===current
- const pos=held?scrubbing.value*track.sec:here?audio.currentTime||0:positions.get(d.id)||0
+ const pos=held?scrubbing.value*song.sec:here?audio.currentTime||0:heldAt(d.id)
  const on=here&&!audio.paused&&!held
  const now=performance.now()
  if(state.lastPos===pos&&state.lastPlaying===on&&!held&&!state.held&&!state.moving&&!(state.hidden&&layer.hidden))return
@@ -675,9 +758,9 @@ function drawFlow(){
  if(!held&&state.held)state.releaseAt=now
  if(!state.lastPlaying&&on)state.playAt=now
  state.held=held;state.lastPlaying=on;state.lastPos=pos
- const frac=clamp01(pos/track.sec)
+ const frac=clamp01(pos/song.sec)
  const damp=(a,b,t)=>reduce?b:b+(a-b)*Math.exp(-dt/t)
- const pulse=on&&!reduce?envelopeAt(env,pos*36):0
+ const pulse=on&&!reduce?voice.beat(pos):0
  state.amp=damp(state.amp,pulse,pulse>state.amp?.076:.21)
  state.depth=damp(state.depth,held?1:0,held?.052:.125)
  const aim=.5
@@ -751,14 +834,14 @@ function paintSeek(canvas,state,f,soft){
  ctx.shadowBlur=0
 }
 function frontPlayer(d){
- const track=music[d.id]
+ const song=track(d.id)
  const tools='<div class="wh-tools">'+btn('sendcard',ico('share'),'hd-fav','aria-label="Teilen"')+favBtn(d)+'</div>'
- const main=scope<0?title(d):d.topic
- const meta=scope<0?details(d):where(d)+(d.excerpt?' · Auszug':'')
+ const main=scope<0||d.b>2?title(d):brief(d.topic,54)
+ const meta=scope<0||d.b>2?brief(details(d),88):where(d)
  const heading=btn('read:'+d.id,'<h2>'+main+'</h2><span>'+meta+'</span>','hd-track','aria-haspopup="dialog"')
  const shuttle='<div class="wh-seek"><canvas class="tp-field" width="1080" height="204" aria-hidden="true"></canvas><span class="tp-bubble" aria-hidden="true"></span><input class="wh-range cursor-interaction" aria-label="Wiedergabeposition" type="range" min="0" max="1000" value="0"></div>'
- const timer='<div class="wh-seconds"><span>0:00</span><span>'+time(Math.round(track.sec))+'</span></div>'
- const lone=scope>=0&&items.filter(t=>t.b===scope).length===1
+ const timer='<div class="wh-seconds"><span>0:00</span><span>'+time(Math.round(song.sec))+'</span></div>'
+ const lone=scope===4
  const controls=lone?'<div class="hd-knobs solo">'+playBtn(d,true)+'</div>':'<div class="hd-knobs">'+btn('song:-1',ico('prior'),'','aria-label="Vorheriger Text"')+playBtn(d,true)+btn('song:1',ico('next'),'','aria-label="Nächster Text"')+'</div>'
  const line='<div class="tp-timing">'+shuttle+timer+'</div>'
  const top='<div class="tp-header">'+heading+tools+'</div>'
@@ -767,7 +850,7 @@ function frontPlayer(d){
 function scrubFeedback(){
  if(!scrubbing)return
  const {range,value,id}=scrubbing
- const sec=value*music[id].sec
+ const sec=value*track(id).sec
  const bubble=range.parentElement.querySelector('.tp-bubble')
  if(bubble){
   bubble.textContent=time(sec)
@@ -790,7 +873,7 @@ function endSeek(e,cancel=false){
  if(range.hasPointerCapture(e.pointerId))range.releasePointerCapture(e.pointerId)
  if(!cancel){
   loadTrack(id)
-  audio.currentTime=value*(audio.duration||music[id].sec)
+  audio.currentTime=value*(audio.duration||track(id).sec)
   if(!resume)refreshMini()
  }
  if(resume&&current===id)audio.play().catch(()=>refreshMini())
@@ -817,7 +900,7 @@ host.addEventListener('keydown',e=>{
  e.preventDefault()
  const id=e.target.matches('.wh-range')?currentPage().id:reader
  loadTrack(id)
- const total=audio.duration||music[id].sec
+ const total=audio.duration||track(id).sec
  audio.currentTime=Math.max(0,Math.min(total,audio.currentTime+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)*(e.shiftKey?5:1)))
  progress()
 })
@@ -835,8 +918,11 @@ function syncFront(){
  const range=$('.wh-range')
  if(!range)return
  const d=currentPage()
- const pos=scrubbing?.id===d.id?scrubbing.value*music[d.id].sec:current===d.id?audio.currentTime||0:positions.get(d.id)||0
- const fraction=Math.min(1,pos/music[d.id].sec)
+ const song=track(d.id)
+ const pos=scrubbing?.id===d.id?scrubbing.value*song.sec:current===d.id?audio.currentTime||0:heldAt(d.id)
+ const fraction=Math.min(1,pos/song.sec)
+ const total=time(Math.round(song.sec)),end=$('.wh-seconds span:last-child')
+ if(end.textContent!==total)end.textContent=total
  const sec=time(pos)
  if($('.wh-seconds span').textContent!==sec)$('.wh-seconds span').textContent=sec
  range.value=Math.round(fraction*1000)
@@ -847,9 +933,17 @@ function syncFront(){
 
 function swapSong(step){
  const resume=!!current&&!audio.paused
- const list=items.filter(d=>scope<0||scope===d.b)
- if(list.length<2)return
- const d=list[(list.findIndex(i=>i.id===currentPage().id)+step+list.length)%list.length]
+ // through the list it was opened from, otherwise through the collection in printed order
+ let next
+ if(trail?.list?.length>1){
+  const at=trail.list.indexOf(index)
+  next=trail.list[(at+step+trail.list.length)%trail.list.length]
+ }else{
+  const [a,z]=data.range(currentPage().b)
+  if(z-a<2)return
+  next=a+(index-a+step+z-a)%(z-a)
+ }
+ const d=data.text(next)
  if(current)stop()
  chooseHit(d.id)
  if(resume)toggle(d.id)
@@ -861,8 +955,8 @@ function playBtn(d,light=false){
 }
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function player(d){
- const track=music[d.id]
- return '<div class="hs-player hs-glass">'+playBtn(d,true)+'<div class="hs-wavebox"><div class="hs-wave"><canvas class="ds-mini" aria-hidden="true" width="1080" height="204"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Wiedergabeposition" class="cursor-interaction"></div><div class="hs-times"><span>0:00</span><span>Deutsch</span><span>'+time(Math.round(track.sec))+'</span></div></div></div>'
+ const song=track(d.id)
+ return '<div class="hs-player hs-glass">'+playBtn(d,true)+'<div class="hs-wavebox"><div class="hs-wave"><canvas class="ds-mini" aria-hidden="true" width="1080" height="204"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Wiedergabeposition" class="cursor-interaction"></div><div class="hs-times"><span>0:00</span><span>'+(song.lang==='ru'?'Русский':'Deutsch')+'</span><span>'+time(Math.round(song.sec))+'</span></div></div></div>'
 }
 function refreshMini(){
  const d=pick(current)
@@ -882,9 +976,9 @@ function refreshMini(){
  })
 }
 function progress(){
- const track=current||(!layer.hidden&&reader)
- const s=scrubbing?scrubbing.value*music[scrubbing.id].sec:current?audio.currentTime||0:positions.get(reader)||0
- const f=scrubbing?scrubbing.value:track?Math.min(1,s/(current&&audio.duration||music[track].sec)):0
+ const playing=current||(!layer.hidden&&reader)
+ const s=scrubbing?scrubbing.value*track(scrubbing.id).sec:current?audio.currentTime||0:reader&&!layer.hidden?heldAt(reader):0
+ const f=scrubbing?scrubbing.value:playing?Math.min(1,s/track(playing).sec):0
  if($('.hs-wave')){
   const tiny=$('.hs-wave .ds-mini')
   if(tiny){
@@ -906,18 +1000,30 @@ function progress(){
 function loadTrack(id){
  if(current===id)return
  if(current)stop()
- current=id;audio.src=music[id].url
- if(positions.has(id))audio.currentTime=positions.get(id)
+ const song=track(id)
+ current=id;audio.load(song)
+ if(positions.has(song.key))audio.currentTime=positions.get(song.key)
 }
 function stop(forget=false){
- if(forget)positions.delete(current)
- else if(current&&audio.currentTime>0&&!audio.ended&&audio.currentTime<music[current].sec-.25)positions.set(current,audio.currentTime)
- current='';audio.pause();audio.removeAttribute('src');audio.load();refreshMini();progress()
+ const song=audio.track
+ if(song){
+  if(forget)positions.delete(song.key)
+  else if(audio.currentTime>0&&!audio.ended&&audio.currentTime<song.sec-.25)positions.set(song.key,audio.currentTime)
+ }
+ current='';audio.unload();refreshMini();progress()
 }
 function toggle(id){
  if(current===id&&!audio.paused){audio.pause();return}
  loadTrack(id)
- audio.play().then(refreshMini).catch(e=>{if(e.name!=='AbortError')announce('Audio in dieser Vorschau nicht verfügbar')})
+ audio.play().then(refreshMini).catch(e=>{
+  if(e.name==='AbortError')return
+  refreshMini()
+  trouble(e.name)
+ })
+}
+function trouble(why){
+ const ru=audio.track?.lang==='ru'
+ announce(why==='NoVoice'?(ru?'Auf diesem Gerät fehlt eine russische Stimme.':'Auf diesem Gerät fehlt eine deutsche Stimme.'):why==='NoSpeech'?'Dieses Gerät kann nicht vorlesen.':'Vorlesen klappt gerade nicht. Bitte noch einmal antippen.',3600)
 }
 let progressLoop
 function follow(){
@@ -929,9 +1035,10 @@ audio.onloadedmetadata=progress
 audio.onpause=()=>{cancelAnimationFrame(progressLoop);refreshMini();progress()}
 audio.onplay=()=>{refreshMini();cancelAnimationFrame(progressLoop);follow()}
 audio.onended=()=>stop(true)
+audio.ontrouble=trouble
 
 function library(){
- const lib=i=>btn('select:'+i,volume(i)+'<span>'+books[i][0]+'</span>','hd-cover')
+ const lib=i=>btn('select:'+i,volume(i)+'<span>'+books[i][0]+'</span><small>'+amount(i)+'</small>','hd-cover')
  return '<h1 class="hs-title">Bibliothek</h1><div class="wh-shelf">'+heading('Hadith-Sammlungen')+'<div class="hd-books">'+[0,1,2].map(lib).join('')+'</div>'+heading('Bücher')+'<div class="hd-books">'+[3,4].map(lib).join('')+'</div></div>'
 }
 function backBar(label,right=''){
@@ -945,10 +1052,10 @@ function timeline(){
 }
 
 function entries(list,full=false){
- return list.map(d=>'<div class="hs-entry">'+btn('read:'+d.id,book(d.b)+info(title(d),details(d),full?'<span class="hs-ex">'+str(brief(d.de,82))+'</span>':''),'hs-item')+playBtn(d)+'</div>').join('')
+ return list.map(d=>'<div class="hs-entry">'+btn('read:'+d.id,book(d.b)+info(title(d),details(d),full?'<span class="hs-ex">'+str(brief(shown(d).slice(lead(shown(d))),110))+'</span>':''),'hs-item')+playBtn(d)+'</div>').join('')
 }
 function showSources(){
- const list=books.map((d,i)=>btn('select:'+i,book(i)+info(d[0],d[1])+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
+ const list=books.map((d,i)=>btn('select:'+i,book(i)+info(d[0],d[1]+' · '+amount(i))+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
  const reset=scope>=0?btn('expandScope',ico('search')+'Überall suchen','hs-action hs-soft'):''
  showSheet('sources','Wo möchtest du suchen?',list+reset)
 }
@@ -979,24 +1086,23 @@ function goTab(to){
 }
 function setScope(value){
  if(!sheet.hidden)closeSheet(true)
- if(value===scope&&tab===0){searchFocus();return}
  if(tab!==0||scope<0){
   pageScroll[tab]=$('.hs-page').scrollTop
-  origin={tab,text:directText,chosen,index,scroll:pageScroll[tab]}
+  origin={tab,text:directText,chosen,index,trail,discover,scroll:pageScroll[tab]}
  }
- scope=value;tab=0;mode=scope>=3?1:0;screen='tab'
- directText='';chosen='';discover=true
- render(1);searchFocus()
+ scope=value;chapter=-1;tab=0;screen='tab'
+ directText='';chosen='';trail=null;discover=true
+ render(1)
 }
 function clearScope(everywhere=false){
  if(!sheet.hidden)closeSheet(true)
  const x=origin
- origin=null;scope=-1;mode=0;discover=false;screen='tab'
+ origin=null;scope=-1;chapter=-1;discover=false;screen='tab';trail=null
  tab=everywhere?0:x?.tab||0
  if(!everywhere){
-  directText=x?.text||'';chosen=x?.chosen||''
+  directText=x?.text||'';chosen=x?.chosen||'';trail=x?.trail||null
   index=x?.index??index
- }
+ }else chosen=''
  render(-1,everywhere?0:x?.scroll||0)
  if(everywhere&&!directText)searchFocus()
 }
@@ -1005,20 +1111,25 @@ function goBack(){
  if(!layer.hidden){collapseLong();return}
  if(screen==='history'){screen='tab';render(-1,pageScroll[tab]);return}
  if(tab!==0){goTab(0);return}
- if(scope>=0){clearScope();return}
- if(directText||discover){chosen='';discover=false;showDirect('');return}
+ if(trail){toTrail();return}
+ if(scope>=0){
+  if(scope!==4&&(directText||chosen)){showDirect('',true);return}
+  if(chapter>=0){closeChapter();return}
+  clearScope();return
+ }
+ if(directText||discover){discover=false;showDirect('',true);return}
 }
 function showSheet(kind,label,body){
  clearTimeout(toastID);$('.hs-note').classList.remove('hs-shown');modalKind=kind
  lastButton=document.activeElement
  sheet.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+label+'" class="hs-sheet"><header><h2>'+label+'</h2>'+rb('dismiss','close','Schließen')+'</header>'+body+'</div>'
- sheet.hidden=false;pages.inert=true;dock.inert=true;layer.inert=true
+ settle();sheet.hidden=false;pages.inert=true;dock.inert=true;layer.inert=true
  sheet.querySelector('button').focus({preventScroll:true})
 }
 function closeSheet(now=false){
  if(sheet.hidden||closing)return
  const done=()=>{
-  sheet.hidden=true;sheet.innerHTML='';pages.inert=!layer.hidden;layer.inert=false
+  settle();sheet.hidden=true;sheet.innerHTML='';pages.inert=!layer.hidden;layer.inert=false
   updateNav();if(!layer.hidden)dock.inert=true;modalKind='';closing=false
   if(lastButton?.isConnected&&!lastButton.matches('input'))lastButton.focus({preventScroll:true})
  }
@@ -1030,17 +1141,23 @@ function closeSheet(now=false){
 }
 function makeImage(d){
  const can=document.createElement('canvas'),ctx=can.getContext('2d')
- const lines=(msg,font,w)=>{
+ const lines=(msg,font,w,most)=>{
   ctx.font=font
-  let out=[],l=''
-  for(const s of msg.split(' ')){
-   if(ctx.measureText(l+' '+s).width>w){out.push(l);l=s}
-   else l+=(l?' ':'')+s
+  const out=[]
+  for(const block of msg.split('\n')){
+   let l=''
+   for(const s of block.split(' ')){
+    if(l&&ctx.measureText(l+' '+s).width>w){
+     out.push(l);l=s
+     if(out.length>=most){out[most-1]=out[most-1].replace(/[\s,.;:،]+$/,'')+' …';return out}
+    }else l+=(l?' ':'')+s
+   }
+   if(l)out.push(l)
   }
-  out.push(l);return out
+  return out.slice(0,most)
  }
- const de='480 47px HSInter, sans-serif',ar='64px HSAmiri, serif'
- const a=lines(d.de,de,888),b=lines(d.ar,ar,888)
+ const l=tongue(d),de='480 47px HSInter, -apple-system, sans-serif',ar='64px HSAmiri, serif'
+ const a=lines(d[l],de,888,24),b=lines(d.ar,ar,888,10)
  can.width=1080;can.height=Math.max(1210,680+a.length*70+b.length*112)
  const h=can.height
  ctx.fillStyle='#2c3038';ctx.fillRect(0,0,1080,h)
@@ -1048,26 +1165,26 @@ function makeImage(d){
  const g=ctx.createLinearGradient(0,0,0,655);g.addColorStop(0,'#20283a47');g.addColorStop(1,'#2c3038');ctx.fillStyle=g;ctx.fillRect(0,0,1080,655)
  ctx.fillStyle='#b4d7ff';ctx.font='580 38px HSInter,sans-serif';ctx.fillText('HadithSuche',94,120)
  ctx.font='600 71px HSInter,sans-serif';ctx.fillStyle='#ebf1fa';ctx.fillText(title(d),90,287,906)
- ctx.font='460 36px HSInter,sans-serif';ctx.fillText(where(d)+(d.excerpt?'   ·   Auszug':''),94,365)
+ ctx.font='460 36px HSInter,sans-serif';ctx.fillText(where(d)+(d.excerpt?'   ·   Auszug':'')+(d.weak?'   ·   schwach überliefert':''),94,365)
  ctx.font=de
  a.forEach((s,i)=>ctx.fillText(s,94,500+i*70))
  ctx.font=ar;ctx.textAlign='right';ctx.direction='rtl'
  b.forEach((s,i)=>ctx.fillText(s,986,550+a.length*70+i*112))
  ctx.direction='ltr';ctx.textAlign='left';ctx.font='420 30px HSInter,sans-serif';ctx.fillStyle='#c3cddd'
- ctx.fillText(d.by?'Überliefert von '+d.by:books[d.b][1],94,h-145)
- ctx.font='380 27px HSInter,sans-serif';ctx.fillText('Sinngemäße Übersetzung   ·   Vorschau',94,h-88)
+ ctx.fillText(credit(d),94,h-145,892)
+ if(about(d)){ctx.font='380 27px HSInter,-apple-system,sans-serif';ctx.fillText(about(d),94,h-88)}
  return can
 }
 let shareImage
 const nl=String.fromCharCode(10)
 function shareText(){
  const d=pick(reader)
- return [title(d)+' · '+where(d)+(d.excerpt?' · Auszug':''),d.de,d.ar,d.by?'Überliefert von '+d.by:books[d.b][1],'Sinngemäße Übersetzung · Vorschau',d.url].join(nl+nl)
+ return [title(d)+' · '+where(d)+(d.excerpt?' · Auszug':''),shown(d),d.ar,credit(d),d.weak?'Einstufung: '+d.grade:'',about(d),d.url].filter(Boolean).join(nl+nl)
 }
 function share(){
  shareImage=makeImage(pick(reader))
  const image=shareImage.toDataURL('image/png')
- const preview='<div class="share-scroll" role="region" aria-label="Zitatkarte mit Übersetzung und Original" tabindex="0"><img class="hs-sharepic" alt="'+str(shareText())+'" src="'+image+'"></div>'
+ const preview='<div class="share-scroll" role="region" aria-label="Zitatkarte mit Übersetzung und Original" tabindex="0"><img class="hs-sharepic" alt="Zitatkarte: '+str(named(pick(reader)))+'" src="'+image+'"></div>'
  const sendBtn=navigator.share?btn('send',ico('share')+'Teilen …','hs-action hs-mainact'):''
  const copy=btn('copy',ico('copy')+'Text kopieren','hs-action hs-soft')
  const download='<a class="hs-action cursor-interaction'+(navigator.share?' hs-soft':'')+'" download="HadithSuche-'+reader+'.png" href="'+image+'">'+ico('save')+'Bild sichern</a>'
@@ -1102,7 +1219,7 @@ host.addEventListener('input',ev=>{
  const id=currentPage().id
  const value=Number(ev.target.value)/1000
  loadTrack(id)
- audio.currentTime=value*music[id].sec
+ audio.currentTime=value*track(id).sec
  progress()
 })
 let startAt
@@ -1121,7 +1238,7 @@ host.addEventListener('input',ev=>{
  const el=ev.target
  if(el.matches('.hs-wave input')&&!scrubbing){
   loadTrack(reader)
-  audio.currentTime=el.value/1000*(audio.duration||music[reader].sec)
+  audio.currentTime=el.value/1000*(audio.duration||track(reader).sec)
   progress()
  }
 })
@@ -1164,16 +1281,23 @@ host.addEventListener('click',ev=>{
 
  switch(action){
   case 'tab':goTab(+arg);break
-  case 'unfilter':clearScope();break
+  case 'unfilter':goBack();break
+  case 'try':searchFor(arg);break
+  case 'chapter':openChapter(+arg);break
+  case 'chapters':closeChapter();break
+  case 'toTrail':toTrail();break
+  case 'tongue':setTongue(arg);break
+  case 'help':showHelp();break
+  case 'begin':closeSheet();break
   case 'expandScope':clearScope(true);break
   case 'select':setScope(+arg);break
   case 'sources':showSources();break
-  case 'resetMain':discover=true;showDirect('');searchFocus();break
+  case 'resetMain':discover=true;chapter=-1;showDirect('');searchFocus();break
   case 'done':doneSearch();break
   case 'useHit':chooseHit(arg);break
   case 'acceptName':chooseHit(currentPage().id);break
   case 'original':openLong(arg,false,'ar');break
-  case 'translation':openLong(arg,false,matchRange(pick(arg).de,directTerm)?'resume':'de');break
+  case 'translation':openLong(arg,false,'resume');break
   case 'read':openLong(arg);break
   case 'speak':sayFrom(Number(arg));break
   case 'jump':followVoice=arg==='de';jumpTo(arg);break
@@ -1205,5 +1329,67 @@ host.addEventListener('click',ev=>{
   case 'send':send();break
  }
 })
-populate();render()
+
+// ---------- help and first start
+const line=(icon,a,b)=>'<div class="hs-tip"><span class="hs-tipicon">'+ico(icon)+'</span><p><strong>'+a+'</strong>'+b+'</p></div>'
+const installed=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)
+const install=()=>iphone&&!installed?line('phone','Als App behalten','Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“.'):''
+const basics=()=>line('search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.')+
+ line('listen','Anhören','Tippe auf den großen Knopf. Im Lesebereich kannst du jeden Absatz antippen und ab dort hören.')+
+ line('bookmark','Merken','Das Lesezeichen legt einen Hadith unter Favoriten ab.')
+function showWelcome(){
+ showSheet('welcome','Willkommen',small('Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch.')+basics()+install()+'<div class="hs-actions">'+btn('begin','Los geht’s','hs-action hs-mainact')+'</div>')
+}
+function showHelp(){
+ showSheet('help','So geht’s',basics()+line('books','Stöbern','In der Bibliothek findest du jede Sammlung nach Büchern geordnet.')+install()+
+ '<h3 class="hs-tiphead">Gut zu wissen</h3>'+
+ '<p class="hs-small">Nach dem ersten Laden funktioniert alles ohne Internet. Favoriten und Verlauf bleiben nur auf diesem Gerät.</p>'+
+ '<p class="hs-small">Vorgelesen wird mit der Stimme deines iPhones. Kein Ton? Schalte den Lautlos-Modus aus. Wenn der Bildschirm gesperrt wird, macht sie eine Pause. Eine schönere Stimme lädst du unter Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen.</p>'+
+ '<p class="hs-small">ﷺ heißt „Friede und Segen seien auf ihm“, (r.a.) „möge Allah mit ihm oder ihr zufrieden sein“, (a.s.) „Friede sei auf ihm“.</p>'+
+ '<p class="hs-small">„Schwach überliefert“ bedeutet, dass Gelehrte die Überlieferung nicht als gesichert einstufen. „Sinngemäße Übersetzung“ gibt den Sinn wieder, nicht jedes Wort.</p>'+
+ '<p class="hs-small">Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.</p>'+
+ '<a class="hs-choice cursor-interaction" href="https://t.me/AufHadithSuche_bot" target="_blank" rel="noopener noreferrer"><span class="hs-dot">'+ico('chat')+'</span>'+info('HadithSuche bei Telegram','Derselbe Bestand als Bot')+ico('external')+'</a>')
+}
+
+const gate=$('.hs-start')
+async function start(){
+ const first=['core','find','ar'],total=first.reduce((n,k)=>n+data.files[k][1],0)
+ const bar=gate.querySelector('i'),text=gate.querySelector('p')
+ let have=0,late=0
+ gate.classList.remove('hs-failed')
+ text.textContent='Hadithe werden geladen …'
+ const step=n=>{
+  have+=n
+  const f=Math.min(1,have/total)
+  bar.style.transform='scaleX('+f+')'
+  if(late)text.textContent='Hadithe werden geladen … '+Math.round(f*100)+' %'
+ }
+ const wait=setTimeout(()=>{late=1;gate.classList.add('hs-slow')},450)
+ try{await Promise.all(first.map(k=>data.load(k,step)))}
+ catch(e){
+  clearTimeout(wait)
+  gate.classList.add('hs-failed')
+  text.textContent=navigator.onLine===false?'Keine Verbindung. Beim ersten Öffnen wird einmal Internet gebraucht.':'Das Laden hat nicht geklappt. Bitte versuche es noch einmal.'
+  return
+ }
+ clearTimeout(wait)
+ index=data.index('b52')
+ try{restore(JSON.parse(localStorage.getItem(key)))}catch{}
+ populate();render()
+ gate.classList.add('hs-gone')
+ setTimeout(()=>gate.remove(),420)
+ if(!welcomed){welcomed=true;persist();showWelcome()}
+ rest()
+}
+// Russian texts, summaries and chains follow while the first screen can already be used.
+async function rest(){
+ try{await data.load('ru');await data.load('more')}
+ catch{addEventListener('online',rest,{once:true});return}
+ if(lang==='ru'&&tab===0&&layer.hidden&&sheet.hidden&&!$('.ds-input:focus'))render(0,$('.hs-page').scrollTop)
+ else if(directText&&$('.ds-matches:not([hidden]) > .hs-small'))showDirect(directText)
+ dispatchEvent(new Event('hadith-ready'))
+}
+gate.addEventListener('click',e=>{if(e.target.closest('button'))start()})
+start()
 })()

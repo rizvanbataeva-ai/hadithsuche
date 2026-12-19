@@ -1,20 +1,42 @@
 // Keeps the whole app on the phone, so it opens and plays without internet.
-// make-app.mjs fills in the two placeholders. A changed file gives a new version,
-// which is loaded in the background and used from the next start on.
-const VERSION = '24e2a28b30db'
-const FILES = ["./","FONT-LICENSE.txt","app.js","apple-touch-icon.png","audio/b1.mp3","audio/b10.mp3","audio/b13.mp3","audio/b52.mp3","audio/d48.mp3","audio/f10.mp3","audio/m55.mp3","audio/t1.mp3","demo.js","fonts.css","interface.css","viewport.css","app-shell.js","icon-192.png","icon-512.png","manifest.webmanifest"]
+// make-app.mjs fills in the three placeholders. A changed file gives a new version,
+// which is loaded in the background and used from the next start on, or as soon as the
+// program is put aside (app-shell.js asks for it). The trial version with its eight texts
+// is replaced at once.
+const VERSION = '15de26f4aff4'
+const FILES = ["./","FONT-LICENSE.txt","apple-touch-icon.png","fonts.css","interface.css","viewport.css","app.js","audio/b3271.mp3","audio/f10.mp3","audio/m1333e-ru.mp3","data.js","full.css","search.js","voice.js","data/files.js","app-shell.js","icon-192.png","icon-512.png","manifest.webmanifest"]
+const TEXTS = ["data/ar.890d344f79.bin","data/core.1ee4c4b3ad.bin","data/find.49adc4f60a.bin","data/more.7f06af3430.bin","data/ru.677a1b2e33.bin"].map(file => new URL(file, self.registration.scope).href)
+const DATA = 'hadithsuche-data'   // filled by the page (data.js) or here, whoever is first
 const PREFIX = 'hadithsuche-'
 const CACHE = PREFIX + VERSION
 
+// The trial version is the only one that ever kept a file called demo.js.
+async function isTrial() {
+  for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE && await (await caches.open(key)).match('demo.js')) return true
+  return false
+}
+
+self.addEventListener('message', event => { if (event.data === 'take over') self.skipWaiting() })
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))))
+  event.waitUntil(Promise.all([
+    caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))),
+    caches.open(DATA).then(async cache => {
+      for (const url of TEXTS) if (!await cache.match(url)) await cache.add(url)
+    })
+  ]).then(isTrial).then(trial => trial && self.skipWaiting()))
 })
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
+    isTrial().then(async trial => {
+      const keys = await caches.keys()
+      await Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE && key !== DATA).map(key => caches.delete(key)))
+      const cache = await caches.open(DATA)
+      for (const request of await cache.keys()) if (!TEXTS.includes(request.url)) await cache.delete(request)
+      await self.clients.claim()
+      if (trial) for (const page of await self.clients.matchAll({ type: 'window' })) page.navigate(page.url).catch(() => {})
+    })
   )
 })
 
@@ -26,7 +48,8 @@ self.addEventListener('fetch', event => {
 
 async function answer(request) {
   const cache = await caches.open(CACHE)
-  const saved = await cache.match(request.mode === 'navigate' ? './' : request.url, { ignoreSearch: true })
+  const saved = TEXTS.includes(request.url) ? await (await caches.open(DATA)).match(request.url)
+    : await cache.match(request.mode === 'navigate' ? './' : request.url, { ignoreSearch: true })
   if (!saved) return fetch(request)
   const range = request.headers.get('range')
   return range ? part(saved, range) : saved
