@@ -55,7 +55,7 @@ const de={
  goOn:'Weiterlesen',readHadith:'Ganzen Hadith lesen',readPassage:'Textstelle lesen',sourceOf:t=>'Quelle und Details · '+t,
  reading:'Lesebereich',textLanguage:'Sprache der Übersetzung',only:{de:'Deutsch',ru:'Русский'},excerptOf:'Deutsch · Auszug',excerpt:'Auszug',
  brief:'Kurz gesagt',chain:'Überlieferungskette',graded:t=>'Einstufung: '+t,
- toOriginal:'Zum Original',arabic:'Arabisch',toTranslation:'Zur Übersetzung',source:'Quelle ansehen',
+ toOriginal:'Zum Original',arabic:'Arabisch',showArabic:'Arabischen Text anzeigen',hideArabic:'Ausblenden',source:'Quelle ansehen',
 
  // listening
  player:'Audioplayer',position:'Wiedergabeposition',previous:'Vorheriger Text',next:'Nächster Text',
@@ -159,7 +159,7 @@ const ru={
  goOn:'Читать дальше',readHadith:'Читать весь хадис',readPassage:'Читать отрывок',sourceOf:t=>'Источник и сведения · '+t,
  reading:'Область чтения',textLanguage:'Язык перевода',only:{de:'На немецком',ru:'На русском'},excerptOf:'На немецком · отрывок',excerpt:'Отрывок',
  brief:'Коротко',chain:'Цепочка передатчиков',graded:t=>'Оценка: '+t,
- toOriginal:'К оригиналу',arabic:'На арабском',toTranslation:'К переводу',source:'Открыть источник',
+ toOriginal:'К оригиналу',arabic:'На арабском',showArabic:'Показать арабский текст',hideArabic:'Скрыть',source:'Открыть источник',
 
  player:'Проигрыватель',position:'Место воспроизведения',previous:'Предыдущий текст',next:'Следующий текст',
  play:'Слушать',pause:'Пауза',playText:t=>'Слушать: '+t,stop:'Остановить',

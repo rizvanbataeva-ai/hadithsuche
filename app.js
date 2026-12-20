@@ -115,6 +115,7 @@ function volume(i){
 const longText=d=>shown(d).length>205||d.ar.replace(/\p{M}/gu,'').length>135
 const layer=$('.lr-layer'),places=new Map()
 let opener=null,drag=null,outgoing=false
+let original=false   // Arabic text unfolded in the reading view
 const brief=(s,n)=>{
  if(s.length<=n)return s
  return s.slice(0,s.lastIndexOf(' ',n+1)).replace(/[,،.]$/,'')+' …'
@@ -320,7 +321,7 @@ function wordmark(){
  return '<svg class="hs-logo" viewBox="0 0 34 32" fill="none" aria-hidden="true"><path d="M2.5 9v14.3c5.8-.5 10 1.1 14.5 4 4.5-2.9 8.7-4.5 14.5-4V9" stroke="#90c6ff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 4.8v14m4.7-12v13.6m4.8-11.1v13.2m4.8-15.7v13.6m4.7-15.6v14" stroke="#d4eaff" stroke-width="2.55" stroke-linecap="round"/></svg>'
 }
 function headingBar(){
- return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back',T.back,'return-scope')+btn('sources','<span>'+T.titles[scope]+'</span>'+ico('down'),'scope-title'))+(scope<0?langBtn()+rb('help','help',T.help):'')+logBtn()+'</header>'
+ return '<header class="hd-head">'+(scope<0?wordmark()+'<h1>HadithSuche</h1>':rb('unfilter','back',T.back,'return-scope')+btn('sources','<span>'+T.titles[scope]+'</span>'+ico('down'),'scope-title'))+(scope<0?langBtn():'')+logBtn()+'</header>'
 }
 function conceptFront(){
  const hint=scope<0?T.hintAll:scope>=3?T.hintBook:T.hintNumber
@@ -538,18 +539,41 @@ host.addEventListener('click',ev=>{
  if(ev.target.closest('.hd-find')&&!ev.target.closest('button,input'))searchFocus()
 })
 
-function jumpTo(part,instant=false){
- const sc=$('.lr-scroll'),target=$('.lr-ar')
- if(!sc||!target)return
- const top=part==='ar'?target.offsetTop:0
- sc.scrollTo({top,behavior:reduce||instant?'instant':'smooth'})
+// The Arabic text stays folded until somebody wants to read it.
+const arabicHTML=d=>(original?'<div class="lr-language"><h3>'+T.arabic+'</h3>'+btn('arabic:0',T.hideArabic+ico('down'),'lr-jump','aria-expanded="true"')+'</div>':
+ btn('arabic:1',T.showArabic+ico('down'),'lr-unfold','aria-expanded="false"'))+'<div lang="ar" dir="rtl"'+(original?'':' hidden')+'>'+paragraphHTML(d,'ar')+'</div>'
+const arabicSize=()=>original?$('.lr-ar [lang=ar]').offsetHeight:0
+function foldArabic(on){
+ const box=$('.lr-ar')
+ if(!box||original===on)return
+ original=on
+ box.classList.toggle('lr-folded',!on)
+ box.innerHTML=arabicHTML(pick(reader))
+ readProgress()
+ if(on)anim(box.querySelector('[lang=ar]'),[{opacity:0},{opacity:1}],260)
+}
+function unfoldArabic(on){
+ const sc=$('.lr-scroll'),box=$('.lr-ar')
+ if(!sc||!box)return
+ followVoice=false
+ foldArabic(on)
+ box.querySelector('button').focus({preventScroll:true})
+ // show as much of it as fits, but never scroll past its beginning
+ const top=on?Math.min(box.offsetTop,box.offsetTop+box.offsetHeight-sc.clientHeight*.94):Math.min(sc.scrollTop,box.offsetTop)
+ if(on?top>sc.scrollTop:top<sc.scrollTop)sc.scrollTo({top,behavior:reduce?'instant':'smooth'})
+}
+function toArabic(instant=false){
+ const sc=$('.lr-scroll'),box=$('.lr-ar')
+ if(!sc||!box)return
+ foldArabic(true)
+ sc.scrollTo({top:box.offsetTop,behavior:reduce||instant?'instant':'smooth'})
 }
 function readProgress(){
  const sc=$('.lr-scroll')
  if(!sc)return
  const total=Math.max(sc.scrollHeight-sc.clientHeight,1)
  const ratio=Math.max(0,Math.min(1,sc.scrollTop/total))
- places.set(reader,ratio)
+ places.set(reader,clamp01(sc.scrollTop/Math.max(total-arabicSize(),1)))   // next time the Arabic text is folded again
  const thumb=$('.lr-thumb')
  const fraction=sc.clientHeight/sc.scrollHeight
  thumb.hidden=fraction>.99
@@ -565,6 +589,7 @@ function openLong(id,play=false,part='resume'){
  opener=document.activeElement
  if(current&&current!==id)stop()
  reader=id;remember(id)
+ original=part==='ar'||asked?.lang==='ar'
  clearTimeout(toastID);$('.hs-note').classList.remove('hs-shown')
  const head='<div class="lr-grip" aria-hidden="true"></div><header class="lr-top">'+book(d.b)+
  '<div class="lr-meta"><h2>'+title(d)+'</h2><span>'+(d.n?where(d)+'<span class="chapter"> · '+d.at.split(',')[0]+'</span>':d.at)+'</span></div>'+favBtn(d)+rb('collapse','close',T.close,'lr-x')+'</header><div class="lr-progress"><i></i></div>'
@@ -581,8 +606,8 @@ function openLong(id,play=false,part='resume'){
   const ro=new ResizeObserver(()=>{if(sc.isConnected)readProgress();else ro.disconnect()});sc.ro=ro
   ro.observe(sc)
  }
- if(part!=='resume')jumpTo(part,true)
- else sc.scrollTop=(places.get(id)||0)*(sc.scrollHeight-sc.clientHeight)
+ if(part==='ar')toArabic(true)
+ else sc.scrollTop=(places.get(id)||0)*(sc.scrollHeight-sc.clientHeight-arabicSize())
  prepareReading(sc,part)
  readProgress()
  $('.lr-x').focus({preventScroll:true})
@@ -665,7 +690,7 @@ function readerText(d){
  const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',about(d),missing(d)].filter(Boolean)
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
  '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
- '<div class="lr-ar"><div class="lr-language"><h3>'+T.arabic+'</h3>'+btn('jump:de',T.toTranslation+ico('down'),'lr-jump')+'</div><div lang="ar" dir="rtl">'+paragraphHTML(d,'ar')+'</div></div>'+chain+
+ '<div class="lr-ar'+(original?'':' lr-folded')+'">'+arabicHTML(d)+'</div>'+chain+
  '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+T.source+' '+ico('external')+'</a>':'')+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
 }
 function paragraphHTML(d,l){
@@ -1314,7 +1339,8 @@ host.addEventListener('click',ev=>{
   case 'translation':openLong(arg,false,'resume');break
   case 'read':openLong(arg);break
   case 'speak':sayFrom(Number(arg));break
-  case 'jump':followVoice=arg==='de';jumpTo(arg);break
+  case 'jump':followVoice=false;toArabic();break
+  case 'arabic':unfoldArabic(arg==='1');break
   case 'collapse':collapseLong();break
   case 'song':swapSong(+arg);break
   case 'play':

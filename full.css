@@ -59,6 +59,13 @@
 #wh-app .lr-chain p[lang=ar]{font:400 max(19px,5.4cqw)/1.9 HSAmiri,serif;text-align:right}
 #wh-app .lr-chain+.lr-source{margin-top:0}
 #wh-app .hs-display .lr-source small{line-height:1.6}
+#wh-app .hs-display .lr-scroll .lr-ar.lr-folded{margin-top:6cqw;padding-top:0;border-top:0}
+#wh-app .hs-display .lr-scroll .lr-unfold{display:flex;width:100%;justify-content:center;align-items:center;gap:2cqw;--sz:4cqw;min-height:max(46px,12cqw);padding:0 5cqw;border-radius:20cqw;font-size:max(14.5px,3.95cqw);font-weight:500;letter-spacing:-.01em;color:#cce6ff;background:linear-gradient(140deg,#9ec6fa22,#b4d8ff0f);box-shadow:inset 0 0 0 1px #bddaef36}
+#wh-app .lr-ar [hidden]{display:none}
+/* «hide» has to stay reachable in short texts too */
+#wh-app .hs-display .lr-scroll:not(:has(.tp-pass)) .lr-ar .lr-language .lr-jump{display:inline-flex}
+#wh-app .hs-display .lr-scroll:not(:has(.tp-pass)) .lr-ar .lr-language h3{margin:0}
+#wh-app .hs-display .lr-scroll:not(:has(.tp-pass)) .lr-ar .lr-language{margin-bottom:1.6cqw}
 #wh-app .hs-display .lr-scroll :is(p,h2){overflow-wrap:break-word;hyphens:auto}
 
 /* library, help */
