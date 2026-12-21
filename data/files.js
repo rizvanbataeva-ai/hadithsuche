@@ -1,1 +1,1 @@
-window.hadithFiles={"core":["core.e87dfaa5b8.bin",2875746],"ar":["ar.890d344f79.bin",2537105],"ru":["ru.47d4d2498f.bin",2932037],"find":["find.319c14b1c5.bin",2821156],"more":["more.1ed8a00ab0.bin",1272306]}
+window.hadithFiles={"core":["core.997239b6c7.bin",2875748],"ar":["ar.890d344f79.bin",2537105],"ru":["ru.decfb2d33a.bin",3013197],"find":["find.815b6f3d57.bin",2840366],"more":["more.1ed8a00ab0.bin",1272306]}
