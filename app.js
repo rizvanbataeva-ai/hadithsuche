@@ -269,7 +269,27 @@ function lookup(text){
  const [a,z]=data.range(from<0?scope:from)
  const r=engine.search(words,{from:a,to:z})
  if(!r.hits.length&&scope<0&&!cols.length&&fragment.length>3)cols=[0,1,2].filter(i=>collectionTerms[i].some(n=>oneEdit(fragment,n)))
+ const heads=l==='ar'?headings(words,a,z):[]
+ if(heads.length)return {list:heads.concat(r.hits.filter(i=>!heads.includes(i))),count:r.count+heads.filter(i=>!r.hits.includes(i)).length,terms:r.terms,lang:l,kind:'text',cols}
  return {list:r.hits,count:r.count,terms:r.terms,lang:l,kind:'text',cols}
+}
+// an Arabic chapter heading of a book (Kitab at-Tauhid) leads to the first passage of that chapter, the best match first
+function headings(text,a,z){
+ const words=t=>new Set(finder.tokens(t,'ar').filter(w=>w!=='باب'))
+ const q=words(text),out=[]
+ if(q.size<2)return out
+ for(const b of [3]){
+  const [f,t]=data.range(b)
+  if(t<=a||f>=z)continue
+  const names=data.chapters(b)
+  for(const [ch,from] of data.parts(b)){
+   const h=words(names[ch]?.ar||'')
+   if(h.size<2)continue
+   const inside=[...q].every(w=>h.has(w))&&(q.size>=3||q.size>=h.size*.6),covers=[...h].every(w=>q.has(w))&&q.size<=h.size+2
+   if(inside||covers)out.push([q.size===h.size&&inside?0:1,from])
+  }
+ }
+ return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1])
 }
 const wrap=(t,spots,from,to)=>{
  let out='',at=from
