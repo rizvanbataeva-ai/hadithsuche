@@ -60,7 +60,7 @@ const de={
  // listening
  player:'Audioplayer',position:'Wiedergabeposition',previous:'Vorheriger Text',next:'Nächster Text',
  play:'Anhören',pause:'Pause',playText:t=>t+' vorlesen',stop:'Wiedergabe beenden',
- from:n=>'Ab Absatz '+n+' anhören.',tap:'Absatz antippen',part:(n,all)=>'Absatz '+n+' von '+all,
+ from:n=>'Ab Teil '+n+' anhören.',tap:'Text antippen',part:(n,all)=>'Teil '+n+' von '+all,
  noVoice:{de:'Auf diesem Gerät fehlt eine deutsche Stimme.',ru:'Auf diesem Gerät fehlt eine russische Stimme.'},
  noSpeech:'Dieses Gerät kann nicht vorlesen.',noSound:'Vorlesen klappt gerade nicht. Bitte noch einmal antippen.',
 
@@ -81,7 +81,7 @@ const de={
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
-  ['listen','Anhören','Tippe auf den großen Knopf. Im Lesebereich kannst du jeden Absatz antippen und ab dort hören.'],
+  ['listen','Anhören','Tippe auf den großen Knopf. Im Lesebereich kannst du auf eine Stelle im Text tippen und ab dort hören.'],
   ['bookmark','Merken','Das Lesezeichen legt einen Hadith unter Favoriten ab.']
  ],
  browse:['books','Stöbern','In der Bibliothek findest du jede Sammlung nach Büchern geordnet.'],
@@ -163,7 +163,7 @@ const ru={
 
  player:'Проигрыватель',position:'Место воспроизведения',previous:'Предыдущий текст',next:'Следующий текст',
  play:'Слушать',pause:'Пауза',playText:t=>'Слушать: '+t,stop:'Остановить',
- from:n=>'Слушать с абзаца '+n+'.',tap:'Нажмите на абзац',part:(n,all)=>'Абзац '+n+' из '+all,
+ from:n=>'Слушать с части '+n+'.',tap:'Нажмите на текст',part:(n,all)=>'Часть '+n+' из '+all,
  noVoice:{de:'На этом устройстве нет немецкого голоса.',ru:'На этом устройстве нет русского голоса.'},
  noSpeech:'Это устройство не умеет читать вслух.',noSound:'Сейчас прочитать не получилось. Нажмите ещё раз.',
 
@@ -181,7 +181,7 @@ const ru={
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
-  ['listen','Слушать','Нажмите на большую кнопку. При чтении можно нажать на любой абзац и слушать с этого места.'],
+  ['listen','Слушать','Нажмите на большую кнопку. При чтении можно нажать на любое место текста и слушать оттуда.'],
   ['bookmark','Сохранить','Закладка добавляет хадис в избранное.']
  ],
  browse:['books','Листать','В библиотеке каждый сборник разложен по книгам.'],

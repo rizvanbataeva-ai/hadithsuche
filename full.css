@@ -74,18 +74,28 @@
 #wh-app .hs-display .lr-scroll:not(:has(.tp-pass)) .lr-ar .lr-language{margin-bottom:1.6cqw}
 #wh-app .hs-display .lr-scroll :is(p,h2){overflow-wrap:break-word;hyphens:auto}
 
-/* first screen: a smaller player, so more of the hadith fits below it */
-#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album:not(:has(.solo)){height:45cqw;padding-block:3.5cqw 3.3cqw}
-#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album:not(.tp-aura) .tp-timing{height:12.6cqw}
-#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .hd-knobs{width:44cqw}
+/* first screen: a compact player in two rows (title; then the buttons beside the timeline), so more of the hadith fits below it */
+#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:4.6cqw;row-gap:2.6cqw;height:auto;min-height:0;padding:3.9cqw 5.2cqw 3.4cqw}
+#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .tp-header{grid-column:1/-1}
+#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .hd-knobs{grid-row:2;grid-column:1;width:auto;gap:.4cqw;margin:0 0 0 -2.4cqw}
+#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .tp-timing{grid-row:2;grid-column:2;height:max(46px,11.8cqw)}
+#wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .tp-field{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4.5% 95.5%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4.5% 95.5%,transparent)}
 #wh-app .v2 .hs-display:not(.ds-keyboard) .hd-landing .wh-current .hd-album .hd-knobs>button:not(.hs-round){width:max(40px,10.4cqw);height:max(40px,10.4cqw);--sz:5.1cqw}
 #wh-app .v2 .hs-display .hd-landing .wh-current .hd-album .hd-knobs>button.hs-round{width:max(44px,11.6cqw);height:max(44px,11.6cqw);--sz:5.05cqw}
-#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de{-webkit-line-clamp:var(--lines,7)}
+/* the most lines; app.js (fitPreview) takes lines away until "read the whole hadith" sits above the bottom bar */
+#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de{-webkit-line-clamp:var(--lines,12)}
 #wh-app .v2 .hs-display.ds-keyboard .hd-landing .wh-current .lr-preview .wh-words button.wh-de{--lines:3}
-@media (max-height:800px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:6}}
-@media (max-height:730px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:5}}
-@media (max-height:680px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:4}}
-@media (max-height:600px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:3}}
+@media (max-height:800px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:10}}
+@media (max-height:730px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:8}}
+@media (max-height:680px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:7}}
+@media (max-height:600px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:5}}
+
+/* reading: one running text; only the passage the voice is reading is lit */
+#wh-app .lr-scroll .tp-pass{display:inline;width:auto;color:inherit;position:static;transform:none;text-wrap:inherit;border-radius:1.1cqw;-webkit-tap-highlight-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .3s,box-shadow .3s,color .3s}
+#wh-app .lr-scroll .tp-pass:before,#wh-app .lr-scroll .tp-pass:after{content:none;display:none}
+#wh-app .lr-scroll .tp-pass:active{transform:none}
+#wh-app .lr-scroll .tp-pass[aria-current]{color:#f3f9ff;background:#8fc4ff24;box-shadow:0 0 0 .8cqw #8fc4ff24}
+#wh-app .lr-scroll .tp-pass:focus-visible{outline:2px solid #9fd0ff;outline-offset:1px}
 
 /* library, help */
 #wh-app .hd-cover small{display:block;margin-top:-2.3cqw;font-size:max(11.5px,3.05cqw);color:#b4c4d9;letter-spacing:0;font-weight:420}

@@ -302,7 +302,7 @@ const readLabel=d=>places.get(d.id)>.06?T.goOn:d.n?T.readHadith:T.readPassage
 function excerpt(d){
  const l=tongue(d),long=longText(d)
  const ar=highlight(d.ar,'ar',long?74:Infinity,long?lead(d.ar):0)
- const text=highlight(d[l],l,long?330:Infinity,long?lead(d[l]):0)
+ const text=highlight(d[l],l,long?620:Infinity,long?lead(d[l]):0)
  const label=long?readLabel(d):credit(d)
  const alt=long?label:T.sourceOf(label)
  const note=(d.weak?'<em class="hs-weak">'+T.weak+'</em>':'')+[about(d),missing(d)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')
@@ -462,6 +462,7 @@ function showDirect(text,commit=false,force='',rows=40){
   now.innerHTML=frontPlayer(d)+excerpt(d)
   if(query)fresh(now)
  }else $('.wh-reader').outerHTML=excerpt(d)
+ fitPreview()
  liveStatus(title(d)+' · '+details(d))
  refreshMini();progress()
  if(query||force){
@@ -470,6 +471,18 @@ function showDirect(text,commit=false,force='',rows=40){
  }
  if(commit)input.blur()
 }
+// the excerpt on the first screen shows as many lines as fit above the bottom bar (the CSS number is the most)
+function fitPreview(){
+ const box=$('.wh-current:not([hidden]) .lr-preview'),more=box?.querySelector('.lr-expand'),dock=$('.hs-dock nav'),page=$('.hs-page')
+ // with the keyboard open the dock is hidden and the CSS keeps three lines; fitted again when it closes
+ if(!box||!more||!dock||!page||!dock.offsetHeight||display.classList.contains('ds-keyboard'))return
+ box.style.removeProperty('--lines')
+ let lines=parseInt(getComputedStyle(box).getPropertyValue('--lines'))||12
+ const room=()=>more.getBoundingClientRect().bottom+page.scrollTop<=dock.getBoundingClientRect().top-14
+ while(lines>2&&!room())box.style.setProperty('--lines',--lines)
+}
+addEventListener('resize',()=>fitPreview())
+document.fonts?.ready.then(()=>fitPreview())
 function chooseHit(id){
  const d=pick(id),tray=$('.ds-matches'),page=$('.hs-page')
  if(tray&&!tray.hidden)trail=tray.label?{text:directText,scroll:page.scrollTop,rows:tray.shown,list:tray.list,label:tray.label,asked,scope,chapter}:null
@@ -505,8 +518,10 @@ function updateKeyboard(){
  const v=window.visualViewport
  const inset=v?Math.max(0,innerHeight-v.height-v.offsetTop):0
  const open=!!$('.ds-input:focus')&&inset>100
+ const was=display.classList.contains('ds-keyboard')
  display.classList.toggle('ds-keyboard',open)
  display.style.setProperty('--ds-bottom',(open?inset:0)+'px')
+ if(was&&!open)fitPreview()
 }
 host.addEventListener('focusin',ev=>{
  if(ev.target.matches('.ds-input')){
@@ -695,13 +710,15 @@ function readerText(d){
 }
 function paragraphHTML(d,l){
  const speech=l!=='ar'&&track(d.id).cue&&track(d.id).lang===l
- const lines=voice.split(d.raw(l),l).map(t=>data.signs(t,l))
- // cut exactly like the spoken text, so every paragraph can be tapped
- const same=speech&&track(d.id).cue.length===lines.length
- return lines.map((t,i)=>{
-  const text=highlight(t,l)
-  return same?'<p>'+btn('speak:'+i,text,'tp-pass','aria-label="'+T.from(i+1)+' '+str(t)+'"')+'</p>':'<p>'+text+'</p>'
- }).join('')
+ // the text keeps its own paragraphs; the passages the voice reads run on inside them
+ const blocks=d.raw(l).split(/\n+/).map(b=>b.trim()).filter(Boolean).map(b=>voice.split(b,l).map(t=>data.signs(t,l)))
+ // cut exactly like the spoken text, so every passage can be tapped
+ const same=speech&&track(d.id).cue.length===blocks.flat().length
+ let i=0
+ return blocks.map(b=>'<p>'+b.map(t=>{
+  const text=highlight(t,l),k=i++
+  return same?'<span class="tp-pass cursor-interaction" role="button" tabindex="0" data-do="speak:'+k+'" aria-label="'+T.from(k+1)+' '+str(t)+'">'+text+'</span>':text
+ }).join(' ')+'</p>').join('')
 }
 function setTongue(l){
  if(tongue(pick(reader))===l)return
@@ -751,8 +768,10 @@ function syncVoice(s){
  const label=$('.lr-footer .hs-times span:nth-child(2)')
  label.textContent=i<0?T.tap:T.part(i+1,cues.length)
  const passages=all('.lr-scroll .tp-pass')
+ // marked only while the voice reads (or the position is dragged); paused, the text stays plain
+ const lit=current===reader&&!audio.paused||scrubbing?.id===reader?i:-1
  passages.forEach((el,k)=>{
-  if(k===i)el.setAttribute('aria-current','true')
+  if(k===lit)el.setAttribute('aria-current','true')
   else el.removeAttribute('aria-current')
  })
  const active=passages[i]
@@ -1281,6 +1300,8 @@ host.addEventListener('input',ev=>{
  }
 })
 host.addEventListener('keydown',ev=>{
+ // passages are spans inside the running text, so Enter and Space start the voice there too
+ if(ev.target.matches('.tp-pass')&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.target.click();return}
  if(ev.target.matches('.ds-input')){
   if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();doneSearch();return}
   if(ev.key==='Escape'){ev.preventDefault();doneSearch();return}
