@@ -159,7 +159,6 @@ function restore(s){
  if(!s)return
  const valid=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&pick(x)):[]
  history=valid(s.history);fav=valid(s.fav)
- if(s.lang==='ru'||s.ui&&s.lang==='de')lang=s.lang
  if(typeof s.last==='string'&&pick(s.last))index=data.index(s.last)
  welcomed=!!s.welcomed
 }
@@ -303,7 +302,7 @@ const readLabel=d=>places.get(d.id)>.06?T.goOn:d.n?T.readHadith:T.readPassage
 function excerpt(d){
  const l=tongue(d),long=longText(d)
  const ar=highlight(d.ar,'ar',long?74:Infinity,long?lead(d.ar):0)
- const text=highlight(d[l],l,long?104:Infinity,long?lead(d[l]):0)
+ const text=highlight(d[l],l,long?330:Infinity,long?lead(d[l]):0)
  const label=long?readLabel(d):credit(d)
  const alt=long?label:T.sourceOf(label)
  const note=(d.weak?'<em class="hs-weak">'+T.weak+'</em>':'')+[about(d),missing(d)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')
@@ -683,10 +682,11 @@ host.addEventListener('keydown',e=>{
 
 function readerText(d){
  const l=tongue(d),more=d.more
- const languages=d.hasRu&&data.ready('ru')?'<div class="lr-tongue" role="group" aria-label="'+T.textLanguage+'">'+[['de','Deutsch'],['ru','Русский']].map(([k,name])=>btn('tongue:'+k,name,'','lang="'+k+'" aria-pressed="'+(k===l)+'"')).join('')+'</div>':'<h3>'+(d.excerpt?T.excerptOf:T.only.de)+'</h3>'
+ // the language follows the program (button RU/DE); named only when the text is in the other language or an excerpt
+ const languages=d.excerpt||l!==ui?'<h3>'+(d.excerpt?T.excerptOf:T.only[l])+'</h3>':''
  const brief=more.s&&l==='de'&&ui==='de'&&d.de.length>700?'<div class="lr-brief"><h3>'+T.brief+'</h3><p>'+str(more.s)+'</p>'+(more.p?.length?'<ul>'+more.p.map(x=>'<li>'+str(x)+'</li>').join('')+'</ul>':'')+'</div>':''
  const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">'+T.weak+'</em><span>'+T.weakWhy+'</span></div>':''
- const chain=more.c||more.a?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary>'+(more.c?'<p>'+more.c.map(str).join(' <i>→</i> ')+'</p>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
+ const chain=more.c||more.a?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary>'+(more.c?'<ol class="lr-isnad">'+more.c.map(x=>'<li>'+str(x)+'</li>').join('')+'</ol>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
  const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',about(d),missing(d)].filter(Boolean)
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
  '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
