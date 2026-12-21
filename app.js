@@ -140,7 +140,9 @@ const where=d=>d.n?T.hadith(d.n):d.at
 const details=d=>d.b===3?d.at+' · '+d.kind:where(d)+' · '+d.topic
 const named=d=>title(d)+(d.n?' '+d.n:'')
 const credit=d=>d.by?T.credit(d.by):T.authors[d.b]
-const about=d=>tongue(d)==='ru'?(d.ruAi?T.machine:''):d.free?T.free:''
+// Russian texts not translated by us come from isnad.link, which allows free use only with its address named
+const borrowed=d=>tongue(d)==='ru'&&!d.ruAi
+const about=d=>tongue(d)==='ru'?(d.ruAi?T.machine:T.isnad):d.free?T.free:''
 // said in the Russian program where only the German text exists
 const missing=d=>d.hasRu?'':T.missing
 const info=(a,b,c='')=>'<span class="hs-info"><strong>'+a+'</strong><small>'+b+'</small>'+c+'</span>'
@@ -741,11 +743,12 @@ function readerText(d){
  const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">'+T.weak+'</em><span>'+T.weakWhy+'</span></div>':''
  // the narrators by name where they are translated; the chain in Arabic stands before the Arabic text, as in the book
  const chain=more.c?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary><ol class="lr-isnad">'+more.c.map(x=>'<li>'+str(x)+'</li>').join('')+'</ol></details>':''
- const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',about(d),missing(d)].filter(Boolean)
+ const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',borrowed(d)?'':about(d),missing(d)].filter(Boolean)
+ const lent=borrowed(d)?'<a class="cursor-interaction" href="https://isnad.link" target="_blank" rel="noopener noreferrer">'+T.isnad+' '+ico('external')+'</a>':''
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
  '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
  '<div class="lr-ar'+(original?'':' lr-folded')+'">'+arabicHTML(d)+'</div>'+chain+
- '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+T.source+' '+ico('external')+'</a>':'')+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
+ '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+T.source+' '+ico('external')+'</a>':'')+lent+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
 }
 function paragraphHTML(d,l){
  const speech=l!=='ar'&&track(d.id).cue&&track(d.id).lang===l
