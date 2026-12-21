@@ -98,7 +98,8 @@
 /* small phones: both buttons still fit in one row */
 @media (max-width:360px){#wh-app .v2 .wh-reader .wh-more{column-gap:2cqw}#wh-app .v2 .wh-reader .wh-more .lr-expand{padding:0 3.4cqw}}
 #wh-app .v2 .hs-display .hd-landing .wh-current .wh-reader .wh-words button.wh-de.wh-arabic{font-family:HSAmiri,serif;font-size:max(20px,5.75cqw);line-height:1.85;letter-spacing:0;word-spacing:.015em;color:#eef4ff;text-wrap:balance}
-#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de.wh-arabic{text-wrap:pretty}
+/* cut exactly at the last line: the vowel signs over the next line must not peek out below it */
+#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de.wh-arabic{text-wrap:pretty;overflow-clip-margin:0px}
 
 /* reading: one running text; only the passage the voice is reading is lit */
 #wh-app .lr-scroll .tp-pass{display:inline;width:auto;color:inherit;position:static;transform:none;text-wrap:inherit;border-radius:1.1cqw;-webkit-tap-highlight-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .3s,box-shadow .3s,color .3s}
