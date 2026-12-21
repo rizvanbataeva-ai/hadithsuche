@@ -53,8 +53,8 @@
 #wh-app .lr-chain summary{display:flex;align-items:center;justify-content:space-between;min-height:max(46px,12cqw);font-size:max(14px,3.8cqw);font-weight:520;color:#b6d8ff;cursor:pointer;list-style:none;--sz:4cqw;-webkit-tap-highlight-color:transparent}
 #wh-app .lr-chain summary::-webkit-details-marker{display:none}
 #wh-app .lr-chain[open] summary .hi{transform:rotate(180deg)}
-#wh-app .lr-chain p{font-size:max(14px,3.8cqw);line-height:1.6;color:#d5e0ef;padding-bottom:3cqw}
-#wh-app .lr-chain p[lang=ar]{font:400 max(19px,5.4cqw)/1.9 HSAmiri,serif;text-align:right}
+/* the chain in Arabic before the Arabic text, as in the book: smaller and quieter than the words of the hadith */
+#wh-app .lr-scroll .lr-ar p.lr-sanad{font-size:max(18px,5.25cqw);line-height:1.9;color:#a9bbd2}
 /* chain of narrators: one name per line, joined by a thin line; the last one heard it himself */
 #wh-app .lr-isnad{list-style:none;margin:.6cqw 0 0;padding:0 0 4.4cqw}
 #wh-app .lr-isnad li{position:relative;padding:0 0 3.4cqw 7.4cqw;font-size:max(15px,4.05cqw);line-height:1.45;font-weight:440;letter-spacing:-.012em;color:#dbe5f2;text-wrap:pretty}
@@ -62,7 +62,6 @@
 #wh-app .lr-isnad li:before{content:"";position:absolute;left:1.15cqw;top:.42em;width:2.7cqw;height:2.7cqw;box-sizing:border-box;border-radius:50%;border:max(1.5px,.45cqw) solid #8db9e8;background:#2c3644}
 #wh-app .lr-isnad li:last-child:before{border-color:#bfe0ff;background:#bfe0ff;box-shadow:0 0 0 1.2cqw #9fd0ff1f}
 #wh-app .lr-isnad li:not(:last-child):after{content:"";position:absolute;left:calc(2.5cqw - .5px);width:1px;top:calc(.42em + 3.3cqw);bottom:calc(.6cqw - .42em);background:linear-gradient(#8db9e8b0,#8db9e83d)}
-#wh-app .lr-isnad+p[lang=ar]{margin-top:0;padding-top:3.4cqw;border-top:1px solid #cde2ff17}
 #wh-app .lr-chain+.lr-source{margin-top:0}
 #wh-app .hs-display .lr-source small{line-height:1.6}
 #wh-app .hs-display .lr-scroll .lr-ar.lr-folded{margin-top:6cqw;padding-top:0;border-top:0}
@@ -89,6 +88,17 @@
 @media (max-height:730px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:8}}
 @media (max-height:680px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:7}}
 @media (max-height:600px){#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview{--lines:5}}
+/* first screen: one text, the translation or the Arabic text; the switch «عربي» sits beside the read button */
+#wh-app .wh-more{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2.6cqw 2.4cqw;max-width:100%}
+#wh-app .v2 .wh-reader .wh-flip{display:inline-flex;align-items:center;justify-content:center;gap:1.3cqw;--sz:3.7cqw;min-width:max(56px,15cqw);height:max(44px,11.65cqw);padding:0 3.3cqw;border-radius:20cqw;font:400 max(18px,4.9cqw)/1 HSAmiri,serif;letter-spacing:0;color:#cce6ff;background:linear-gradient(140deg,#9ec6fa22,#b4d8ff0f);box-shadow:inset 0 0 0 1px #bddaef36;transition:background-color .2s,color .2s,box-shadow .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+#wh-app .v2 .wh-reader .wh-flip[aria-pressed=false] .hi{display:none}
+#wh-app .v2 .wh-reader .wh-flip[aria-pressed=true]{color:#10223a;background:#cfe6ff;box-shadow:inset 0 0 0 1px #eef7ff}
+#wh-app .v2 .wh-reader .wh-flip:active{transform:scale(.95)}
+#wh-app .v2 .wh-reader .wh-flip:focus-visible{outline:2px solid #9fd0ff;outline-offset:2px}
+/* small phones: both buttons still fit in one row */
+@media (max-width:360px){#wh-app .v2 .wh-reader .wh-more{column-gap:2cqw}#wh-app .v2 .wh-reader .wh-more .lr-expand{padding:0 3.4cqw}}
+#wh-app .v2 .hs-display .hd-landing .wh-current .wh-reader .wh-words button.wh-de.wh-arabic{font-family:HSAmiri,serif;font-size:max(20px,5.75cqw);line-height:1.85;letter-spacing:0;word-spacing:.015em;color:#eef4ff;text-wrap:balance}
+#wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de.wh-arabic{text-wrap:pretty}
 
 /* reading: one running text; only the passage the voice is reading is lit */
 #wh-app .lr-scroll .tp-pass{display:inline;width:auto;color:inherit;position:static;transform:none;text-wrap:inherit;border-radius:1.1cqw;-webkit-tap-highlight-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .3s,box-shadow .3s,color .3s}

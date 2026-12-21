@@ -51,7 +51,7 @@ const de={
  whereTo:'Wo möchtest du suchen?',
 
  // a text
- both:'Original und Übersetzung',openOriginal:'Arabisches Original öffnen',
+ both:'Original und Übersetzung',openOriginal:'Arabisches Original öffnen',arabicText:'Arabischer Text',hadithText:'Text des Hadith',
  goOn:'Weiterlesen',readHadith:'Ganzen Hadith lesen',readPassage:'Textstelle lesen',sourceOf:t=>'Quelle und Details · '+t,
  reading:'Lesebereich',textLanguage:'Sprache der Übersetzung',only:{de:'Deutsch',ru:'Русский'},excerptOf:'Deutsch · Auszug',excerpt:'Auszug',
  brief:'Kurz gesagt',chain:'Überlieferungskette',graded:t=>'Einstufung: '+t,
@@ -155,7 +155,7 @@ const ru={
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
 
- both:'Оригинал и перевод',openOriginal:'Открыть арабский оригинал',
+ both:'Оригинал и перевод',openOriginal:'Открыть арабский оригинал',arabicText:'Арабский текст',hadithText:'Текст хадиса',
  goOn:'Читать дальше',readHadith:'Читать весь хадис',readPassage:'Читать отрывок',sourceOf:t=>'Источник и сведения · '+t,
  reading:'Область чтения',textLanguage:'Язык перевода',only:{de:'На немецком',ru:'На русском'},excerptOf:'На немецком · отрывок',excerpt:'Отрывок',
  brief:'Коротко',chain:'Цепочка передатчиков',graded:t=>'Оценка: '+t,

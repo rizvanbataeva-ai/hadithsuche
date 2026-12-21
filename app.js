@@ -152,6 +152,7 @@ const currentPage=()=>data.text(index)
 let history=[],fav=[],tab=0,scope=-1,chapter=-1,screen='tab',reader='',modalKind='',current='',lastButton=null,toastID,closing=false
 let directText='',recentTask=0,debounce=0,chosen='',discover=false,origin=null,welcomed=false
 let asked=null      // words of the last search {terms,lang,text}, they are marked in the texts
+let arFront=false   // the first screen shows the Arabic text in place of the translation (a search in Arabic turns it on)
 let trail=null      // the list a text was opened from, for the way back
 let chapterTop=0
 const pageScroll=[0,0,0], positions=new Map(), lastTerms=new Map()
@@ -299,17 +300,28 @@ function highlight(t,l,limit=Infinity,start=0){
  return (from>0&&from!==start?'… ':'')+wrap(t,spots,from,to).replace(/[,،.]$/,'')+(to<t.length?' …':'')
 }
 const readLabel=d=>places.get(d.id)>.06?T.goOn:d.n?T.readHadith:T.readPassage
+// The first screen shows one text: the translation, or with the switch beside the read button the Arabic text in its place.
 function excerpt(d){
- const l=tongue(d),long=longText(d)
- const ar=highlight(d.ar,'ar',long?74:Infinity,long?lead(d.ar):0)
- const text=highlight(d[l],l,long?620:Infinity,long?lead(d[l]):0)
+ const l=tongue(d),long=longText(d),ar=arFront&&!!d.ar,lg=ar?'ar':l
+ const text=highlight(d[lg],lg,long?(ar?900:620):Infinity,long?lead(d[lg]):0)
  const label=long?readLabel(d):credit(d)
  const alt=long?label:T.sourceOf(label)
  const note=(d.weak?'<em class="hs-weak">'+T.weak+'</em>':'')+[about(d),missing(d)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')
- return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="'+T.both+'">'+
- '<div class="wh-words">'+btn('original:'+d.id,ar,'wh-ar','dir="rtl" lang="ar" aria-label="'+T.openOriginal+'"')+
- '<i aria-hidden="true"></i>'+btn('translation:'+d.id,text,'wh-de','lang="'+l+'"')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
- btn('read:'+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+'</section>'
+ // with the Arabic text shown, the reading view opens at the Arabic text
+ const open=ar?'original:':'read:'
+ const flip=d.ar?btn('flip',ico('check')+'عربي','wh-flip','aria-pressed="'+ar+'" aria-label="'+T.arabicText+'"'):''
+ return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+(ar?' wh-in-ar':'')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="'+T.hadithText+'">'+
+ '<div class="wh-words">'+btn((ar?'original:':'translation:')+d.id,text,'wh-de'+(ar?' wh-arabic':''),ar?'dir="rtl" lang="ar"':'lang="'+l+'"')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
+ '<div class="wh-more">'+btn(open+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+flip+'</div></section>'
+}
+function flipArabic(){
+ const box=$('.wh-current:not([hidden]) .wh-reader')
+ if(!box)return
+ arFront=!arFront
+ box.outerHTML=excerpt(currentPage())
+ fitPreview()
+ $('.wh-current .wh-flip')?.focus({preventScroll:true})
+ anim($('.wh-current .wh-words'),[{opacity:0},{opacity:1}],220)
 }
 const favBtn=d=>btn('mark:'+d.id,ico('bookmark',fav.includes(d.id)),'hd-fav','aria-label="'+T.favourite+'" aria-pressed="'+fav.includes(d.id)+'"')
 const logBtn=()=>rb('history','clock',T.history,'hd-history')
@@ -414,6 +426,8 @@ function showDirect(text,commit=false,force='',rows=40){
   asked=found.terms?{terms:found.terms,lang:found.lang,text:query}:null
  }
  view=asked&&asked.lang!=='ar'&&asked.text!==plain?asked.lang:''
+ // a search by words shows the text in the language of the search, so the found words can be seen
+ if(asked)arFront=asked.lang==='ar'
  if(!found.one&&(found.list.length!==1||found.open||found.cols?.length)){
   const mark=[ui,scope,chapter,found.kind,query,view||lang,found.kind==='start'?history.slice(0,5).join():''].join('|')
   const entered=tray.hidden
@@ -473,7 +487,7 @@ function showDirect(text,commit=false,force='',rows=40){
 }
 // the excerpt on the first screen shows as many lines as fit above the bottom bar (the CSS number is the most)
 function fitPreview(){
- const box=$('.wh-current:not([hidden]) .lr-preview'),more=box?.querySelector('.lr-expand'),dock=$('.hs-dock nav'),page=$('.hs-page')
+ const box=$('.wh-current:not([hidden]) .lr-preview'),more=box?.querySelector('.wh-more'),dock=$('.hs-dock nav'),page=$('.hs-page')
  // with the keyboard open the dock is hidden and the CSS keeps three lines; fitted again when it closes
  if(!box||!more||!dock||!page||!dock.offsetHeight||display.classList.contains('ds-keyboard'))return
  box.style.removeProperty('--lines')
@@ -555,7 +569,7 @@ host.addEventListener('click',ev=>{
 
 // The Arabic text stays folded until somebody wants to read it.
 const arabicHTML=d=>(original?'<div class="lr-language"><h3>'+T.arabic+'</h3>'+btn('arabic:0',T.hideArabic+ico('down'),'lr-jump','aria-expanded="true"')+'</div>':
- btn('arabic:1',T.showArabic+ico('down'),'lr-unfold','aria-expanded="false"'))+'<div lang="ar" dir="rtl"'+(original?'':' hidden')+'>'+paragraphHTML(d,'ar')+'</div>'
+ btn('arabic:1',T.showArabic+ico('down'),'lr-unfold','aria-expanded="false"'))+'<div lang="ar" dir="rtl"'+(original?'':' hidden')+'>'+(d.more?.a?'<p class="lr-sanad">'+str(d.more.a)+'</p>':'')+paragraphHTML(d,'ar')+'</div>'
 const arabicSize=()=>original?$('.lr-ar [lang=ar]').offsetHeight:0
 function foldArabic(on){
  const box=$('.lr-ar')
@@ -701,7 +715,8 @@ function readerText(d){
  const languages=d.excerpt||l!==ui?'<h3>'+(d.excerpt?T.excerptOf:T.only[l])+'</h3>':''
  const brief=more.s&&l==='de'&&ui==='de'&&d.de.length>700?'<div class="lr-brief"><h3>'+T.brief+'</h3><p>'+str(more.s)+'</p>'+(more.p?.length?'<ul>'+more.p.map(x=>'<li>'+str(x)+'</li>').join('')+'</ul>':'')+'</div>':''
  const weak=d.weak?'<div class="lr-weak"><em class="hs-weak">'+T.weak+'</em><span>'+T.weakWhy+'</span></div>':''
- const chain=more.c||more.a?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary>'+(more.c?'<ol class="lr-isnad">'+more.c.map(x=>'<li>'+str(x)+'</li>').join('')+'</ol>':'')+(more.a?'<p lang="ar" dir="rtl">'+str(more.a)+'</p>':'')+'</details>':''
+ // the narrators by name where they are translated; the chain in Arabic stands before the Arabic text, as in the book
+ const chain=more.c?'<details class="lr-chain"><summary><span>'+T.chain+'</span>'+ico('down')+'</summary><ol class="lr-isnad">'+more.c.map(x=>'<li>'+str(x)+'</li>').join('')+'</ol></details>':''
  const facts=[d.n?d.at:'',d.kind&&d.b===3?d.kind+(d.source?' · '+d.source:''):'',d.grade?T.graded(d.grade):'',about(d),missing(d)].filter(Boolean)
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
  '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
@@ -1357,6 +1372,7 @@ host.addEventListener('click',ev=>{
   case 'useHit':chooseHit(arg);break
   case 'acceptName':chooseHit(currentPage().id);break
   case 'original':openLong(arg,false,'ar');break
+  case 'flip':flipArabic();break
   case 'translation':openLong(arg,false,'resume');break
   case 'read':openLong(arg);break
   case 'speak':sayFrom(Number(arg));break
