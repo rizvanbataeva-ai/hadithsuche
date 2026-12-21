@@ -312,7 +312,13 @@ function excerpt(d){
  const flip=d.ar?btn('flip',ico('check')+'عربي','wh-flip','aria-pressed="'+ar+'" aria-label="'+T.arabicText+'"'):''
  return '<section class="wh-reader '+(long?'lr-preview':'short-preview')+(ar?' wh-in-ar':'')+'" data-entry="'+(d.id==='f10'?'f10':'')+'" aria-label="'+T.hadithText+'">'+
  '<div class="wh-words">'+btn((ar?'original:':'translation:')+d.id,text,'wh-de'+(ar?' wh-arabic':''),ar?'dir="rtl" lang="ar"':'lang="'+l+'"')+'</div>'+(note?'<div class="wh-about">'+note+'</div>':'')+
- '<div class="wh-more">'+btn(open+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+flip+'</div></section>'
+ '<div class="wh-more">'+btn(open+d.id,(long?ico('book'):'')+label+ico('right'),long?'lr-expand':'wh-author','aria-label="'+str(alt)+'" aria-haspopup="dialog"')+flip+'</div>'+isnad(d)+'</section>'
+}
+// the narrators under the buttons; shown only where the screen has room for all of them (fitPreview)
+function isnad(d){
+ const c=d.more?.c
+ if(!c?.length)return ''
+ return btn('chain:'+d.id,'<span class="wh-chain-h">'+T.chain+'</span><span class="wh-chain-n">'+c.map(x=>'<span>'+str(x)+'</span>').join('')+'</span>','wh-chain','aria-label="'+str(T.chain+': '+c.join(', '))+'" aria-haspopup="dialog" hidden')
 }
 function flipArabic(){
  const box=$('.wh-current:not([hidden]) .wh-reader')
@@ -487,14 +493,29 @@ function showDirect(text,commit=false,force='',rows=40){
 }
 // the excerpt on the first screen shows as many lines as fit above the bottom bar (the CSS number is the most)
 function fitPreview(){
- const box=$('.wh-current:not([hidden]) .lr-preview'),more=box?.querySelector('.wh-more'),dock=$('.hs-dock nav'),page=$('.hs-page')
+ const box=$('.wh-current:not([hidden]) .wh-reader'),more=box?.querySelector('.wh-more'),chain=box?.querySelector('.wh-chain'),dock=$('.hs-dock nav'),page=$('.hs-page')
+ if(chain)chain.hidden=true
  // with the keyboard open the dock is hidden and the CSS keeps three lines; fitted again when it closes
  if(!box||!more||!dock||!page||!dock.offsetHeight||display.classList.contains('ds-keyboard'))return
- box.style.removeProperty('--lines')
- let lines=parseInt(getComputedStyle(box).getPropertyValue('--lines'))||12
- const room=()=>more.getBoundingClientRect().bottom+page.scrollTop<=dock.getBoundingClientRect().top-14
- while(lines>2&&!room())box.style.setProperty('--lines',--lines)
+ // measured where the card comes to rest: a new card still slides in for a moment (fresh)
+ let lift=0
+ for(let e=box;e&&e!==page;e=e.parentElement){const t=getComputedStyle(e).transform;if(t&&t!=='none')lift+=new DOMMatrix(t).m42}
+ const room=el=>el.getBoundingClientRect().bottom-lift+page.scrollTop<=dock.getBoundingClientRect().top-14
+ if(box.classList.contains('lr-preview')){
+  box.style.removeProperty('--lines')
+  let lines=parseInt(getComputedStyle(box).getPropertyValue('--lines'))||12
+  while(lines>2&&!room(more))box.style.setProperty('--lines',--lines)
+ }
+ // the text comes first: the narrators only where all of them fit below the buttons
+ if(chain){chain.hidden=false;if(!room(chain))chain.hidden=true}
 }
+// the chains come a little after the first screen
+addEventListener('hadith-ready',()=>{
+ const box=$('.wh-current:not([hidden]) .wh-reader')
+ if(!box||box.querySelector('.wh-chain'))return
+ box.insertAdjacentHTML('beforeend',isnad(currentPage()))
+ fitPreview()
+})
 addEventListener('resize',()=>fitPreview())
 document.fonts?.ready.then(()=>fitPreview())
 function chooseHit(id){
@@ -634,7 +655,10 @@ function openLong(id,play=false,part='resume'){
   const ro=new ResizeObserver(()=>{if(sc.isConnected)readProgress();else ro.disconnect()});sc.ro=ro
   ro.observe(sc)
  }
+ const narrators=part==='chain'&&$('.lr-chain')
  if(part==='ar')toArabic(true)
+ // from the narrators on the first screen: the list is open and in view
+ else if(narrators){narrators.open=true;sc.scrollTop=Math.max(0,Math.min(narrators.offsetTop-13,sc.scrollHeight-sc.clientHeight))}
  else sc.scrollTop=(places.get(id)||0)*(sc.scrollHeight-sc.clientHeight-arabicSize())
  prepareReading(sc,part)
  readProgress()
@@ -1375,6 +1399,7 @@ host.addEventListener('click',ev=>{
   case 'flip':flipArabic();break
   case 'translation':openLong(arg,false,'resume');break
   case 'read':openLong(arg);break
+  case 'chain':openLong(arg,false,'chain');break
   case 'speak':sayFrom(Number(arg));break
   case 'jump':followVoice=false;toArabic();break
   case 'arabic':unfoldArabic(arg==='1');break

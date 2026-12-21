@@ -98,6 +98,15 @@
 /* small phones: both buttons still fit in one row */
 @media (max-width:360px){#wh-app .v2 .wh-reader .wh-more{column-gap:2cqw}#wh-app .v2 .wh-reader .wh-more .lr-expand{padding:0 3.4cqw}}
 #wh-app .v2 .hs-display .hd-landing .wh-current .wh-reader .wh-words button.wh-de.wh-arabic{font-family:HSAmiri,serif;font-size:max(20px,5.75cqw);line-height:1.85;letter-spacing:0;word-spacing:.015em;color:#eef4ff;text-wrap:balance}
+/* first screen: the narrators below the buttons, only where all of them fit; a tap opens them in the reading view */
+#wh-app .v2 .wh-reader .wh-chain{display:flex;flex-direction:column;align-items:center;gap:1.5cqw;width:auto;max-width:94%;margin:5.6cqw auto 0;padding:2.6cqw 4cqw 2.8cqw;border-radius:4.4cqw;font:inherit;font-size:max(13.5px,3.55cqw);line-height:1.6;letter-spacing:-.005em;color:#93a8c2;text-align:center;background:transparent;transition:background-color .2s;-webkit-tap-highlight-color:transparent}
+#wh-app .v2 .wh-reader .wh-chain[hidden],#wh-app .v2 .hs-display.ds-keyboard .wh-reader .wh-chain{display:none}
+#wh-app .v2 .wh-reader .wh-chain:active{background:#c9e1ff10}
+#wh-app .v2 .wh-reader .wh-chain:focus-visible{outline:2px solid #9fd0ff;outline-offset:2px}
+#wh-app .v2 .wh-reader .wh-chain-h{font-size:max(11.5px,2.95cqw);font-weight:560;letter-spacing:.07em;text-transform:uppercase;color:#7f95b1}
+#wh-app .v2 .wh-reader .wh-chain-n{display:block;text-wrap:balance}
+#wh-app .v2 .wh-reader .wh-chain-n>span+span:before{content:"›";display:inline-block;margin:0 1.5cqw;color:#5f7694;font-weight:600}
+#wh-app .v2 .wh-reader .wh-chain-n>span:last-child{color:#d3e5f8}
 /* cut exactly at the last line: the vowel signs over the next line must not peek out below it */
 #wh-app .v2 .hs-display .hd-landing .wh-current .lr-preview .wh-words button.wh-de.wh-arabic{text-wrap:pretty;overflow-clip-margin:0px}
 

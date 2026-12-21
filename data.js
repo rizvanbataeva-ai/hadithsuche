@@ -113,12 +113,15 @@ class Text{
  get ru(){return this.hasRu?signs(this.raw('ru'),'ru'):''}
  get ar(){return this.raw('ar')}
  // summary {s,p}, names of the narrators {c}, narrators in Arabic {a}
+ // names translated from the Arabic chain come as numbers {k} into the list of names [German, Russian]
  get more(){
   if(!open.more)return {}
   if(!this._more){
    const t=raw('more',this.i),names=t&&W.code!=='de'&&JSON.parse(t).c
    this._more=t?JSON.parse(signs(t)):{}
    if(names)this._more.c=names.map(x=>signs(named(x),W.code))
+   const k=this._more.k,all=open.more.head.names
+   if(k&&all)this._more.c=k.map(n=>signs(all[n][W.code==='ru'?1:0],W.code))
   }
   return this._more
  }
