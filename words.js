@@ -16,13 +16,13 @@ const de={
  versions:n=>de.number(n)+' '+(n===1?'Fassung':'Fassungen'),
 
  // collections
- titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya'],
- authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya'],
+ titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat'],
+ authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb'],
  short:['Buchari','Muslim','Abu Dawud'],
  amount:(b,n)=>b<3?de.hadiths(n):b===4?'1 Auszug':de.passages(n),
  hadith:n=>'Hadith '+n,
  range:(low,high)=>'Nr. '+low+(high>low?' bis '+high:''),
- place:(b,no,inside)=>b<3?(no?'Buch '+no:'Einleitung')+(inside?', Nr. '+inside:''):b===3?(no?'Kapitel '+no:'Einleitung')+' · Seite '+inside:b===5?(no?'Kapitel '+no:'Einleitung')+', Nr. '+inside:'Band 10 · Seite '+inside,
+ place:(b,no,inside)=>b<3?(no?'Buch '+no:'Einleitung')+(inside?', Nr. '+inside:''):b===3?(no?'Kapitel '+no:'Einleitung')+' · Seite '+inside:b>=5?(no?'Kapitel '+no:'Einleitung')+', Nr. '+inside:'Band 10 · Seite '+inside,
  credit:by=>'Überliefert von '+by,
  start:t=>t,
  grade:t=>t,
@@ -48,7 +48,7 @@ const de={
  hitsFor:(hits,word)=>hits+' für „'+word+'“',
  best:n=>'Das sind die '+n+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer.',
  bookHead:'Buch',booksHead:'Bücher',foundIn:n=>'In den Texten gefunden: '+n,
- lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya'],lensLabel:'Buch wählen',
+ lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf'],lensLabel:'Buch wählen',
  shownIn:{ru:'Du hast auf Russisch gesucht, darum stehen die Texte auf Russisch.',ar:'Du hast auf Arabisch gesucht, darum steht der arabische Text da.'},
  didYouMean:t=>'Meintest du „'+t+'“?',linkFound:t=>'Link erkannt · '+t,
  whereTo:'Wo möchtest du suchen?',
@@ -58,7 +58,7 @@ const de={
  goOn:'Weiterlesen',readHadith:'Ganzen Hadith lesen',readPassage:'Textstelle lesen',sourceOf:t=>'Quelle und Details · '+t,
  reading:'Lesebereich',textLanguage:'Sprache der Übersetzung',only:{de:'Deutsch',ru:'Русский'},excerptOf:'Deutsch · Auszug',excerpt:'Auszug',
  brief:'Kurz gesagt',chain:'Überlieferungskette',graded:t=>'Einstufung: '+t,
- toOriginal:'Zum Original',arabic:'Arabisch',showArabic:'Arabischen Text anzeigen',hideArabic:'Ausblenden',source:'Quelle ansehen',arabicFrom:'Arabischer Text: islamhouse.com',
+ toOriginal:'Zum Original',arabic:'Arabisch',showArabic:'Arabischen Text anzeigen',hideArabic:'Ausblenden',source:'Quelle ansehen',arabicFrom:'Arabischer Text: islamhouse.com',arabicWiki:'Arabischer Text: ar.wikisource.org',
 
  // listening
  player:'Audioplayer',position:'Wiedergabeposition',previous:'Vorheriger Text',next:'Nächster Text',
@@ -80,7 +80,7 @@ const de={
  shareFailed:'Bitte Text kopieren oder Bild sichern.',marked:'Text zum Kopieren markiert',copied:'Text kopiert',
 
  // welcome and help
- welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid und al-ʿAqida al-Wasitiyya.',begin:'Los geht’s',
+ welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya und vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb.',begin:'Los geht’s',
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
@@ -95,7 +95,9 @@ const de={
   'ﷺ heißt „Friede und Segen seien auf ihm“, (r.a.) „möge Allah mit ihm oder ihr zufrieden sein“, (a.s.) „Friede sei auf ihm“.',
   '„Schwach überliefert“ bedeutet, dass Gelehrte die Überlieferung nicht als gesichert einstufen. „Sinngemäße Übersetzung“ gibt den Sinn wieder, nicht jedes Wort.',
   'Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.',
-  'Der arabische Text von al-ʿAqida al-Wasitiyya stammt von islamhouse.com (Ausgabe von ʿAlawi ibn ʿAbd al-Qadir as-Saqqaf).'
+  'Der arabische Text von al-ʿAqida al-Wasitiyya stammt von islamhouse.com (Ausgabe von ʿAlawi ibn ʿAbd al-Qadir as-Saqqaf).',
+  'Der arabische Text von „Kaschf asch-Schubuhat“ stammt von islamhouse.com. Die Texte von „al-Usul ath-Thalatha“, „al-Qawaʿid al-Arbaʿ“ und „Nawaqid al-Islam“ stammen von ar.wikisource.org (Lizenz CC BY-SA). In den ersten beiden haben wir fehlende Suren- und Versnummern der Koranverse nach dem Koran ergänzt.',
+  'Die deutschen und russischen Texte dieser vier Bücher sind eigene Übersetzungen mit Hilfe von KI. Sie sind nicht von einem Fachmann geprüft. Maßgeblich ist der arabische Text.'
  ],
  bot:['HadithSuche bei Telegram','Derselbe Bestand als Bot'],
 
@@ -124,13 +126,13 @@ const ru={
  chapters:n=>some(n,'глава','главы','глав'),
  versions:n=>some(n,'вариант','варианта','вариантов'),
 
- titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя'],
- authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия'],
+ titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат'],
+ authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб'],
  short:['Бухари','Муслим','Абу Дауд'],
  amount:(b,n)=>b<3?ru.hadiths(n):b===4?ru.passages(n)+' · на немецком':ru.passages(n),
  hadith:n=>'Хадис '+n,
  range:(low,high)=>'№'+NB+low+(high>low?'–'+high:''),
- place:(b,no,inside)=>b<3?(no?'Книга '+no:'Введение')+(inside?', № '+inside:''):b===3?(no?'Глава '+no:'Введение')+' · с. '+inside:b===5?(no?'Глава '+no:'Введение')+', № '+inside:'Том 10 · с. '+inside,
+ place:(b,no,inside)=>b<3?(no?'Книга '+no:'Введение')+(inside?', № '+inside:''):b===3?(no?'Глава '+no:'Введение')+' · с. '+inside:b>=5?(no?'Глава '+no:'Введение')+', № '+inside:'Том 10 · с. '+inside,
  credit:by=>{
   if(/^(?:другая |сподвижник не назван|передатчик |неизвестный )/.test(by))return big(by)
   const people=by.replace(/\([^()]*\)/g,'').replace(/\([^()]*\)/g,'').split(/[,;] (?:со слов|от|по словам|свидетель:|жена|мать|вольноотпущенник|муэдзин|человек|через|о|вероятно|служивший|принёсших) /)[0]
@@ -157,7 +159,7 @@ const ru={
  hitsFor:(hits,word)=>'«'+word+'»: '+hits,
  best:n=>'Показаны '+n+' лучших результатов. Добавьте ещё слово, чтобы уточнить поиск.',
  bookHead:'Книга',booksHead:'Книги',foundIn:n=>'Найдено в текстах: '+n,
- lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя'],lensLabel:'Выбрать книгу',
+ lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф'],lensLabel:'Выбрать книгу',
  shownIn:{de:'Вы искали по-немецки, поэтому тексты показаны на немецком.',ar:'Вы искали по-арабски, поэтому показан арабский текст.'},
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
@@ -166,7 +168,7 @@ const ru={
  goOn:'Читать дальше',readHadith:'Читать весь хадис',readPassage:'Читать отрывок',sourceOf:t=>'Источник и сведения · '+t,
  reading:'Область чтения',textLanguage:'Язык перевода',only:{de:'На немецком',ru:'На русском'},excerptOf:'На немецком · отрывок',excerpt:'Отрывок',
  brief:'Коротко',chain:'Цепочка передатчиков',graded:t=>'Оценка: '+t,
- toOriginal:'К оригиналу',arabic:'На арабском',showArabic:'Показать арабский текст',hideArabic:'Скрыть',source:'Открыть источник',arabicFrom:'Арабский текст: islamhouse.com',
+ toOriginal:'К оригиналу',arabic:'На арабском',showArabic:'Показать арабский текст',hideArabic:'Скрыть',source:'Открыть источник',arabicFrom:'Арабский текст: islamhouse.com',arabicWiki:'Арабский текст: ar.wikisource.org',
 
  player:'Проигрыватель',position:'Место воспроизведения',previous:'Предыдущий текст',next:'Следующий текст',
  play:'Слушать',pause:'Пауза',playText:t=>'Слушать: '+t,stop:'Остановить',
@@ -184,7 +186,7 @@ const ru={
  card:'Карточка с переводом и оригиналом',cardOf:t=>'Карточка: '+t,
  shareFailed:'Скопируйте текст или скачайте картинку.',marked:'Текст выделен для копирования',copied:'Текст скопирован',
 
- welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид и Аль-Акыда аль-Васитыя полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
+ welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя и четыре малые книги Мухаммада ибн Абд аль-Ваххаба полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
@@ -201,7 +203,9 @@ const ru={
   'Где русского перевода ещё нет, показан немецкий.',
   'Русские переводы без пометки «Примерный перевод» взяты с сайта isnad.link (перевод аль-Бухари основан на переводе Абдуллы Нирши). У каждого такого хадиса это указано.',
   'Немецкие переводы и тексты с пометкой «Примерный перевод» сделаны с помощью ИИ. Главным остаётся арабский текст. С религиозными вопросами обращайтесь к знающим людям.',
-  'Арабский текст «Аль-Акыды аль-Васитыи» взят с сайта islamhouse.com (издание Алави ибн Абд аль-Кадира ас-Саккафа).'
+  'Арабский текст «Аль-Акыды аль-Васитыи» взят с сайта islamhouse.com (издание Алави ибн Абд аль-Кадира ас-Саккафа).',
+  'Арабский текст «Кашф аш-шубухат» взят с сайта islamhouse.com, а «Аль-Усуль ас-саляса», «Аль-Кава‘ид аль-арба‘» и «Навакид аль-Ислам» — с сайта ar.wikisource.org (лицензия CC BY-SA). В первых двух недостающие номера сур и аятов мы добавили сами, сверив их с текстом Корана.',
+  'Русские и немецкие тексты этих четырёх книг — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
  ],
  bot:['HadithSuche в Telegram','Те же хадисы в боте'],
 
@@ -505,7 +509,42 @@ ru.contentsOf=[list(`
 Сподвижники и семья Пророка ﷺ
 Чудеса приближённых Аллаха
 Путь приверженцев Сунны
-Нравы приверженцев Сунны`)]
+Нравы приверженцев Сунны`),list(`
+Четыре вопроса, которые нужно изучить
+Три вещи, которые должен знать каждый мусульманин
+Религия Ибрахима и три основы
+Первая основа: знание Господа
+Виды поклонения
+Вторая основа: Ислам и его столпы
+Иман (вера) и его столпы
+Ихсан и хадис о Джибриле
+Третья основа: знание Пророка ﷺ
+Воскрешение и расчёт
+Посланники и тагут`),list(`
+Вступление
+Первое правило: многобожники признавали Аллаха Творцом
+Второе правило: близость и заступничество
+Третье правило: чему поклонялись многобожники
+Четвёртое правило: ширк многобожников нашего времени`),list(`
+Вступление
+Десять вещей, нарушающих Ислам
+Заключение`),list(`
+Единобожие в поклонении — первая задача посланников
+Многобожники признавали Аллаха Господом
+Слова «Нет божества, кроме Аллаха» означают единобожие в поклонении
+Милость единобожия: радость о ней и страх её потерять
+У пророков и друзей Аллаха есть враги
+Вооружиться Кораном и Сунной против сомнений
+Ответ на сомнения: в целом и по частям
+Мольба — это поклонение
+Дозволенное и многобожническое заступничество
+Обращение к праведникам — ширк
+Ширк прежних был легче ширка нашего времени
+Сомнение: кто выполняет часть обязанностей, тот не неверующий
+Тот, кто по неведению впал в ширк и раскаялся
+Достаточно ли слов «Нет божества, кроме Аллаха»?
+Просьба о помощи к присутствующему и к другим
+Единобожие сердцем, языком и делом`)]
 
 // The language for a first visit: Russian where the phone speaks Russian or a language whose speakers mostly read it.
 const READS_RU=/^(?:ru|be|kk|ky|uz|tg|tk|tt|ba|ce|inh|av|kum|lez|dar|os)\b/i

@@ -5,7 +5,7 @@ const files=root.hadithFiles,STORE='hadithsuche-data'
 const dec=new TextDecoder()
 const {Engine}=root.HadithSearch
 const open={}          // name -> {head,part}
-const COLS=[0,1,2,3,4,5] // Buchari, Muslim, Abu Dawud, Tauhid, Fatawa, Wasitiyya
+const COLS=[0,1,2,3,4,5,6,7,8,9] // Buchari, Muslim, Abu Dawud, Tauhid, Fatawa, Wasitiyya, Usul, Qawaid, Nawaqid, Kaschf
 let first=[],count=0,nums=[],ids=[],place=new Map(),byNumber=new Map(),engines={},boost
 const seen=new Map()
 let W=root.HadithWords.de   // the language of names and notes
@@ -58,7 +58,7 @@ async function load(name,step=()=>{}){
 function readCore(){
  const {head,u16}=open.core,c=head.counts
  first=[0]
- for(const key of ['bukhari','muslim','abudawud','tauhid','fatawa','wasitiyya'])first.push(first.at(-1)+c[key])
+ for(const key of ['bukhari','muslim','abudawud','tauhid','fatawa','wasitiyya','usul','qawaid','nawaqid','kashf'])first.push(first.at(-1)+c[key])
  count=first.at(-1)
  nums=head.n.split(' ')
  const special=new Map(head.ids)
@@ -106,7 +106,7 @@ class Text{
   this.grade=W.grade(c.head.grade[c.grades[i]].replace(/!$/,''))
   this.excerpt=b===4
   this.source=named(c.sources.get(i)||'')
-  this.url=b<3?(c.noLink.has(i)?'':'https://sunnah.com/'+['bukhari','muslim','abudawud'][b]+':'+this.n.replace(/\.\d+$/,'')):b===4?'https://babelmadina.com/livre/s_fmajfatawa/163':b===5?'https://islamhouse.com/ar/books/1880':''
+  this.url=b<3?(c.noLink.has(i)?'':'https://sunnah.com/'+['bukhari','muslim','abudawud'][b]+':'+this.n.replace(/\.\d+$/,'')):b===4?'https://babelmadina.com/livre/s_fmajfatawa/163':(c.head.urls||{})[b]||''
  }
  raw(lang){const k='_'+lang;return this[k]??(open[FILE[lang]]?this[k]=raw(FILE[lang],this.i):'')}
  get de(){return this._showDe??=signs(this.raw('de'))}

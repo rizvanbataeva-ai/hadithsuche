@@ -135,6 +135,11 @@
 #wh-app .hs-display .hs-lang button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}
 /* the sixth book (al-Aqida al-Wasitiyya) in lists: deep teal, like its cover */
 #wh-app .hs-book[data-b="5"]{background:linear-gradient(96deg,#122f36,#5a8f97 8%,#123840 13%,#2c6670 18%,#173e47);color:#f3dca5}
+/* the four short books of Muhammad ibn Abd al-Wahhab: indigo, olive, wine red, brown */
+#wh-app .hs-book[data-b="6"]{background:linear-gradient(96deg,#1d2147,#6a70b4 8%,#1d2147 13%,#3e4586 18%,#242a5c);color:#ecd29a}
+#wh-app .hs-book[data-b="7"]{background:linear-gradient(96deg,#2c2c16,#8c8a4a 8%,#2f2f19 13%,#5f5e2c 18%,#35351b);color:#efd495}
+#wh-app .hs-book[data-b="8"]{background:linear-gradient(96deg,#3b171a,#a04a4e 8%,#401a1d 13%,#7c2c30 18%,#431b1f);color:#f0d4a6}
+#wh-app .hs-book[data-b="9"]{background:linear-gradient(96deg,#3a2b14,#9a7a44 8%,#3d2d15 13%,#7d5c2a 18%,#43321a);color:#f1dba6}
 /* a search over all books: a row of books to choose from, and the results of one book below (no cover in a row) */
 #wh-app .ds-item.ds-plain{padding-left:.65cqw}
 #wh-app .ds-tongue{margin:0 .65cqw 2.5cqw;color:#a9b9cf;font-size:max(12.5px,3.4cqw);line-height:1.45;text-wrap:pretty}
