@@ -3,9 +3,9 @@
 // which is loaded in the background and used from the next start on, or as soon as the
 // program is put aside (app-shell.js asks for it). The trial version with its eight texts
 // is replaced at once.
-const VERSION = '11f8d501b3ad'
+const VERSION = 'd03473de6fa2'
 const FILES = ["./","FONT-LICENSE.txt","apple-touch-icon.png","fonts.css","interface.css","viewport.css","app.js","audio/b3271.mp3","audio/f10.mp3","audio/m1333e-ru.mp3","data.js","full.css","names-ru.js","search.js","voice.js","words.js","data/files.js","app-shell.js","icon-192.png","icon-512.png","manifest.webmanifest"]
-const TEXTS = ["data/ar.890d344f79.bin","data/core.997239b6c7.bin","data/find.815b6f3d57.bin","data/more.1ed8a00ab0.bin","data/ru.decfb2d33a.bin"].map(file => new URL(file, self.registration.scope).href)
+const TEXTS = ["data/ar.890d344f79.bin","data/core.7b4eccdbb1.bin","data/find.0f93ac56df.bin","data/more.1ed8a00ab0.bin","data/ru.2deb190c6d.bin"].map(file => new URL(file, self.registration.scope).href)
 const DATA = 'hadithsuche-data'   // filled by the page (data.js) or here, whoever is first
 const PREFIX = 'hadithsuche-'
 const CACHE = PREFIX + VERSION
