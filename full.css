@@ -154,3 +154,18 @@
 #wh-app .ds-lens button small{color:#a9b9cf;font-size:.86em;font-weight:400;font-variant-numeric:tabular-nums}
 #wh-app .ds-lens button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}
 #wh-app .ds-lens button[aria-pressed=true] small{color:#3d5b80}
+/* A computer (wide window, mouse): no phone frame. The same screen, a little wider, as high as the window.
+   The phone rules above (viewport.css, up to 540px wide) stay as they are. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ body>#wh-app .hs-device{width:min(600px,96vw);height:calc(100dvh - 40px);max-height:1020px;min-height:560px;aspect-ratio:auto;padding:0;border-radius:28px;background:#2d3035;box-shadow:0 0 0 1px #ffffff1f,0 40px 90px -24px #000a,0 12px 28px -10px #0007}
+ body>#wh-app .hs-display{inset:0;border-radius:28px;--top:5cqw;--btm:5cqw}
+ body>#wh-app :is(.hs-status,.hs-homebar){display:none}
+ body>#wh-app .hs-device:before,body>#wh-app .hs-device:after{display:none}
+ body>#wh-app .hs-hero{height:clamp(24cqw,18dvh,36cqw)}
+ body>#wh-app .hs-page{padding-bottom:calc(var(--btm) + 24cqw)}
+ body>#wh-app .hs-read{padding-bottom:calc(var(--btm) + 7cqw)}
+ body>#wh-app .hs-page.hs-focus{padding-bottom:calc(var(--btm) + 3cqw)}
+ /* a mouse points exactly: scrollbars thin, buttons show they can be pressed */
+ body>#wh-app .hs-page,body>#wh-app .lr-scroll,body>#wh-app .hs-sheet{scrollbar-width:thin;scrollbar-color:#b6cfed55 transparent}
+ body>#wh-app :is(.cursor-interaction,.hs-entry,.ds-item):hover{filter:brightness(1.12)}
+}

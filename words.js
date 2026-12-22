@@ -88,6 +88,7 @@ const de={
   ['bookmark','Merken','Das Lesezeichen legt einen Hadith unter Favoriten ab.']
  ],
  browse:['books','Stöbern','In der Bibliothek findest du jede Sammlung nach Büchern geordnet.'],
+ keys:['search','Tastatur','Mit / springst du ins Suchfeld, mit den Pfeiltasten zum vorigen oder nächsten Text, mit Esc einen Schritt zurück und mit ? kommst du wieder hierher.'],
  install:['phone','Als App behalten','Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“.'],
  facts:[
   'Nach dem ersten Laden funktioniert alles ohne Internet. Favoriten und Verlauf bleiben nur auf diesem Gerät.',
@@ -194,6 +195,7 @@ const ru={
   ['bookmark','Сохранить','Закладка добавляет хадис в избранное.']
  ],
  browse:['books','Листать','В библиотеке каждый сборник разложен по книгам.'],
+ keys:['search','Клавиатура','Клавиша / переходит в строку поиска, стрелки открывают предыдущий или следующий текст, Esc возвращает на шаг назад, а ? снова открывает эту подсказку.'],
  install:['phone','Оставить как приложение','В Safari нажмите «Поделиться», затем «На экран „Домой“».'],
  facts:[
   'После первой загрузки всё работает без интернета. Избранное и история остаются только на этом устройстве.',

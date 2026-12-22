@@ -474,6 +474,23 @@ function liveStatus(text){
  if(node&&node.textContent!==text)node.textContent=text
 }
 const frontMark=d=>ui+d.id+tongue(d)
+// The address of a text: the page address plus # and the id of the text (copied with the text, opened again on arrival)
+const linkOf=id=>location.origin+location.pathname+'#'+id
+function syncLink(id){
+ const h=id?'#'+id:''
+ if(location.hash===h||!id&&!location.hash)return
+ try{window.history.replaceState(null,'',location.pathname+location.search+h)}catch{}
+}
+const arrival=location.hash   // read before the first screen is drawn, which clears it
+function openLinked(hash=location.hash){
+ let id=''
+ try{id=decodeURIComponent(hash.slice(1))}catch{}
+ if(!/^\w{1,12}$/.test(id)||!pick(id))return
+ if(!sheet.hidden)closeSheet(true)
+ if(!layer.hidden)collapseLong()
+ if(tab!==0||screen!=='tab'||!$('.ds-input'))goTab(0)
+ if($('.ds-input'))chooseHit(id)
+}
 function showDirect(text,commit=false,force='',rows=40){
  const input=$('.ds-input')
  if(!input)return
@@ -542,6 +559,7 @@ function showDirect(text,commit=false,force='',rows=40){
  const mark=frontMark(d)
  const changed=now.hidden||now.dataset.track!==mark
  index=i
+ syncLink(query||force?d.id:'')
  const ref=found.ref
  note.innerHTML=trail?btn('toTrail',ico('back')+'<span>'+str(trail.label())+'</span>','ds-correct ds-trail'):
   ref?.fuzzy?btn('acceptName',ico('search')+T.didYouMean(T.short[d.b]+' '+d.n)+ico('right'),'ds-correct'):
@@ -1346,7 +1364,7 @@ let shareImage
 const nl=String.fromCharCode(10)
 function shareText(){
  const d=pick(reader)
- return [title(d)+' · '+where(d)+(d.excerpt?' · '+T.excerpt:''),shown(d),d.ar,credit(d),d.weak?T.graded(d.grade):'',about(d),d.url].filter(Boolean).join(nl+nl)
+ return [title(d)+' · '+where(d)+(d.excerpt?' · '+T.excerpt:''),shown(d),d.ar,credit(d),d.weak?T.graded(d.grade):'',about(d),d.url,linkOf(d.id)].filter(Boolean).join(nl+nl)
 }
 function share(){
  shareImage=makeImage(pick(reader))
@@ -1509,10 +1527,13 @@ const line=(icon,a,b)=>'<div class="hs-tip"><span class="hs-tipicon">'+ico(icon)
 const installed=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches
 const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)
 const install=()=>iphone&&!installed?line(...T.install):''
+// a keyboard and a mouse: the page is used on a computer
+const computer=matchMedia('(hover:hover) and (pointer:fine)').matches&&!iphone
+const keysTip=()=>computer?line(...T.keys):''
 const basics=()=>T.tips.map(x=>line(...x)).join('')
 const sheets={
  welcome:()=>[T.welcome,langSwitch()+small(T.welcomeText)+basics()+install()+'<div class="hs-actions">'+btn('begin',T.begin,'hs-action hs-mainact')+'</div>'],
- help:()=>[T.howTo,langSwitch()+basics()+line(...T.browse)+install()+
+ help:()=>[T.howTo,langSwitch()+basics()+line(...T.browse)+keysTip()+install()+
  '<h3 class="hs-tiphead">'+T.goodToKnow+'</h3>'+T.facts.map(small).join('')+
  '<a class="hs-choice cursor-interaction" href="https://t.me/AufHadithSuche_bot" target="_blank" rel="noopener noreferrer"><span class="hs-dot">'+ico('chat')+'</span>'+info(...T.bot)+ico('external')+'</a>']
 }
@@ -1567,6 +1588,7 @@ async function start(){
  index=data.index('b52')
  try{restore(before)}catch{}
  populate();render()
+ openLinked(arrival)
  gate.classList.add('hs-gone')
  setTimeout(()=>gate.remove(),420)
  if(!welcomed){welcomed=true;persist();showWelcome()}
@@ -1582,5 +1604,24 @@ async function rest(){
  dispatchEvent(new Event('hadith-ready'))
 }
 gate.addEventListener('click',e=>{if(e.target.closest('button'))start()})
+addEventListener('hashchange',()=>{if(!gate.isConnected||gate.classList.contains('hs-gone'))openLinked()})
+// Keys for the computer; the page is theirs only while no field has the cursor.
+addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.defaultPrevented||gate.isConnected&&!gate.classList.contains('hs-gone'))return
+ const t=ev.target
+ if(t.matches?.('input,textarea,select,[contenteditable]'))return
+ if(ev.key==='Escape'&&!host.contains(t)){ev.preventDefault();goBack();return}
+ if(!sheet.hidden||closing||outgoing)return
+ if(ev.key==='/'){
+  ev.preventDefault()
+  if(!layer.hidden)collapseLong()
+  if(tab!==0||screen!=='tab')goTab(0)
+  searchFocus()
+ }else if(ev.key==='?'){
+  ev.preventDefault();showHelp()
+ }else if((ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&layer.hidden&&tab===0&&screen==='tab'&&$('.wh-current:not([hidden])')&&!t.matches('.wh-range')){
+  ev.preventDefault();swapSong(ev.key==='ArrowRight'?1:-1)
+ }
+})
 start()
 })()
