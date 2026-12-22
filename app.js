@@ -73,7 +73,7 @@ function book(b){
   probe.className='hs-book';probe.dataset.b=b;display.append(probe)
   const tone=getComputedStyle(probe).color
   probe.remove()
-  const levels=[8,10,12,8,6][b]
+  const levels=[8,10,12,8,6,9][b]
   let work=''
   for(let i=0;i<levels;i++) work+='<g transform="rotate('+360*i/levels+' 56 65)"><path d="M56 65q-12-10 0-24 12 14 0 24Zm0-29 1.6 2-1.6 2-1.6-2Z" stroke-width="1.25"/></g>'
   for(let y of [16,111])for(let x=22;x<92;x+=7) work+='<path d="M'+x+' '+y+'l3 3-3 3-3-3Z" fill="'+tone+'" stroke="none"/>'
@@ -97,7 +97,7 @@ const iconPath={
 Object.assign(paths,iconPath)
 
 function volume(i){
- const colors=[['#102d27','#235646','#dfc07d'],['#492719','#7d3e2e','#e7c68c'],['#202434','#324362','#e5c992'],['#33212b','#754457','#e2c6a0'],['#2a2a27','#545953','#e9c68e']][i]
+ const colors=[['#102d27','#235646','#dfc07d'],['#492719','#7d3e2e','#e7c68c'],['#202434','#324362','#e5c992'],['#33212b','#754457','#e2c6a0'],['#2a2a27','#545953','#e9c68e'],['#122f36','#2a5c64','#e8cc94']][i]
  let ornament=''
  for(let j=0;j<20;j++){
   const y=8+j*6.6
@@ -109,7 +109,7 @@ function volume(i){
   ornament+='<g transform="translate('+x+' '+y+') scale('+(n%2===0?1:-1)+' '+(n<2?1:-1)+')"><path d="M0 0h24q-10 2-9 7Q5 6 7 15Q1 14 0 24ZM0 0q1 6 7 7-1-6-7-7"/><path d="M1 1Q6 1 10 5Q15 0 21 1M1 1Q1 6 5 10Q0 15 1 21"/><circle cx="7" cy="7" r="1.6"/></g>'
  }
  for(const v of [0,1])for(let n=0;n<12;n++)ornament+='<g transform="translate(54.5 '+(v?113:35)+') rotate('+30*n+')"><path d="M0 0Q-5-7 0-13Q5-7 0 0ZM0 0L-3-6 0-11 3-6Z"/></g>'
- return '<span class="hd-copy" style="--deep:'+colors[0]+';--cloth:'+colors[1]+';--foil:'+colors[2]+'"><svg viewBox="0 0 103 150" fill="none" stroke="currentColor" stroke-width=".54" aria-hidden="true"><rect x="11" y="5" width="87" height="138" stroke-width=".92"/><rect x="17" y="13" width="75" height="121"/><path d="M1 7h7M1 11h7M1 132h7M1 136h7M1 40h7M1 108h7M20 63Q21 61 24 61H34Q37 58 41 59Q53 46 68 59Q73 58 76 61H85L89 64V84L85 87H76Q73 90 68 89Q54 101 41 89Q37 90 34 87H24L20 84Z" stroke-width="1"/>'+ornament+'</svg><span lang="ar" dir="rtl">'+['صحيح البخاري','صحيح مسلم','سنن أبي داود','كتاب التوحيد','مجموع الفتاوى'][i]+'</span></span>'
+ return '<span class="hd-copy" style="--deep:'+colors[0]+';--cloth:'+colors[1]+';--foil:'+colors[2]+'"><svg viewBox="0 0 103 150" fill="none" stroke="currentColor" stroke-width=".54" aria-hidden="true"><rect x="11" y="5" width="87" height="138" stroke-width=".92"/><rect x="17" y="13" width="75" height="121"/><path d="M1 7h7M1 11h7M1 132h7M1 136h7M1 40h7M1 108h7M20 63Q21 61 24 61H34Q37 58 41 59Q53 46 68 59Q73 58 76 61H85L89 64V84L85 87H76Q73 90 68 89Q54 101 41 89Q37 90 34 87H24L20 84Z" stroke-width="1"/>'+ornament+'</svg><span lang="ar" dir="rtl">'+['صحيح البخاري','صحيح مسلم','سنن أبي داود','كتاب التوحيد','مجموع الفتاوى','العقيدة الواسطية'][i]+'</span></span>'
 }
 
 const longText=d=>shown(d).length>205||d.ar.replace(/\p{M}/gu,'').length>135
@@ -123,8 +123,11 @@ const brief=(s,n)=>{
 // what people type for the two books without numbers
 const spellings={
  3:'kitab at tauhid tawhid tawheed tauheed kitabut kitabuttauhid китаб ат таухид тавхид التوحيد',
- 4:'madschmu al fatawa majmu majmoo majmū madshmu madjmu fatwa fatawaa fatava ibn taymiyya маджму аль фатава ибн таймия مجموع الفتاوى'
+ 4:'madschmu al fatawa majmu majmoo majmū madshmu madjmu fatwa fatawaa fatava ibn taymiyya маджму аль фатава ибн таймия مجموع الفتاوى',
+ 5:'aqida aqidah akida aqeeda aqeedah wasitiyya wasitiyyah wasitiya wasitiyah wasatiya wasatiyyah wasitija акыда акида акыйда васитыя васития васитийя васатия васатыя العقيدة الواسطية'
 }
+// the order of the books on the shelf and in the list of sources: the full book before the single excerpt
+const BOOKS=[3,5,4]
 const pick=id=>{const i=data.index(id);return i<0?undefined:data.text(i)}
 // language of the translation: what the reader chose, or the language of the search
 let lang=ui,view=''
@@ -262,7 +265,7 @@ function lookup(text){
  }
  if(fragment.length<2)return {list:[],kind:'short'}
  let cols=[]
- if(scope<0&&fragment.length>2)cols=[0,1,2,3,4].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(spellings[i]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
+ if(scope<0&&fragment.length>2)cols=[0,1,2,...BOOKS].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(spellings[i]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
  const from=sourceOf(text),words=from<0?text:text.replace(/^\s*(?:(?:sahih|sunan|сахих|сунан)\s+)?(?:(?:al|abu|abi|аль|абу|аби)[\s-]+)?[\p{L}’'‘-]+\s+/iu,'')
  const l=finder.langOf(words),engine=data.engine(l)
  if(!engine)return {list:[],kind:'wait'}
@@ -273,17 +276,19 @@ function lookup(text){
  if(heads.length)return {list:heads.concat(r.hits.filter(i=>!heads.includes(i))),count:r.count+heads.filter(i=>!r.hits.includes(i)).length,terms:r.terms,lang:l,kind:'text',cols}
  return {list:r.hits,count:r.count,terms:r.terms,lang:l,kind:'text',cols}
 }
-// an Arabic chapter heading of a book (Kitab at-Tauhid) leads to the first passage of that chapter, the best match first
+// an Arabic chapter heading of a book (Kitab at-Tauhid, al-Aqida al-Wasitiyya) leads to the first passage of that chapter, the best match first
 function headings(text,a,z){
  const words=t=>new Set(finder.tokens(t,'ar').filter(w=>w!=='باب'))
  const q=words(text),out=[]
- if(q.size<2)return out
- for(const b of [3]){
+ if(!q.size)return out
+ // a single word leads only to a heading of Kitab at-Tauhid that is this word alone, such as «باب الشفاعة»
+ for(const b of q.size<2?[3]:[3,5]){
   const [f,t]=data.range(b)
   if(t<=a||f>=z)continue
   const names=data.chapters(b)
   for(const [ch,from] of data.parts(b)){
    const h=words(names[ch]?.ar||'')
+   if(q.size<2){if(h.size===1&&h.has([...q][0]))out.push([0,from]);continue}
    if(h.size<2)continue
    const inside=[...q].every(w=>h.has(w))&&(q.size>=3||q.size>=h.size*.6),covers=[...h].every(w=>q.has(w))&&q.size<=h.size+2
    if(inside||covers)out.push([q.size===h.size&&inside?0:1,from])
@@ -768,7 +773,7 @@ function readerText(d){
  return '<div class="lr-de"><h2>'+str(d.topic)+'</h2><div class="lr-credit">'+credit(d)+'</div>'+weak+brief+
  '<div class="lr-language">'+languages+btn('jump:ar',T.toOriginal+ico('down'),'lr-jump')+'</div><div lang="'+l+'">'+paragraphHTML(d,l)+'</div></div>'+
  '<div class="lr-ar'+(original?'':' lr-folded')+'">'+arabicHTML(d)+'</div>'+chain+
- '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+T.source+' '+ico('external')+'</a>':'')+lent+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
+ '<div class="lr-source">'+(d.url?'<a class="cursor-interaction" href="'+d.url+'" target="_blank" rel="noopener noreferrer">'+(d.b===5?T.arabicFrom:T.source)+' '+ico('external')+'</a>':'')+lent+facts.map(x=>'<small>'+str(x)+'</small>').join('')+'</div>'
 }
 function paragraphHTML(d,l){
  const speech=l!=='ar'&&track(d.id).cue&&track(d.id).lang===l
@@ -1157,7 +1162,7 @@ audio.ontrouble=trouble
 function library(){
  // al-Buchari stays in one line
 const lib=i=>btn('select:'+i,volume(i)+'<span>'+T.titles[i].replace(/\S+-\S+/,'<nobr>$&</nobr>')+'</span><small>'+amount(i)+'</small>','hd-cover')
- return '<h1 class="hs-title">'+T.nav[1]+'</h1><div class="wh-shelf">'+heading(T.collections)+'<div class="hd-books">'+[0,1,2].map(lib).join('')+'</div>'+heading(T.shelf)+'<div class="hd-books">'+[3,4].map(lib).join('')+'</div></div>'
+ return '<h1 class="hs-title">'+T.nav[1]+'</h1><div class="wh-shelf">'+heading(T.collections)+'<div class="hd-books">'+[0,1,2].map(lib).join('')+'</div>'+heading(T.shelf)+'<div class="hd-books">'+BOOKS.map(lib).join('')+'</div></div>'
 }
 function backBar(label,right=''){
  return '<header class="hs-top">'+rb('back','back',T.back)+'<b>'+label+'</b>'+right+'</header>'
@@ -1173,7 +1178,7 @@ function entries(list,full=false){
  return list.map(d=>'<div class="hs-entry">'+btn('read:'+d.id,book(d.b)+info(title(d),details(d),full?'<span class="hs-ex" lang="'+tongue(d)+'">'+str(brief(shown(d).slice(lead(shown(d))),110))+'</span>':''),'hs-item')+playBtn(d)+'</div>').join('')
 }
 function showSources(){
- const list=T.titles.map((name,i)=>btn('select:'+i,book(i)+info(name,T.authors[i]+' · '+amount(i))+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
+ const list=[0,1,2,...BOOKS].map(i=>btn('select:'+i,book(i)+info(T.titles[i],T.authors[i]+' · '+amount(i))+ico(scope===i?'check':'right'),'hs-choice','aria-pressed="'+(scope===i)+'"')).join('')
  const reset=scope>=0?btn('expandScope',ico('search')+T.everywhere,'hs-action hs-soft'):''
  showSheet('sources',T.whereTo,list+reset)
 }

@@ -133,3 +133,5 @@
 #wh-app .hs-lang{display:flex;gap:1cqw;padding:1cqw;border-radius:9cqw;background:#11203342;box-shadow:inset 0 0 0 1px #cfe4ff1f;margin-bottom:3cqw}
 #wh-app .hs-display .hs-lang button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8cqw;font-size:max(15px,4cqw);font-weight:500;color:#c3d6ee}
 #wh-app .hs-display .hs-lang button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}
+/* the sixth book (al-Aqida al-Wasitiyya) in lists: deep teal, like its cover */
+#wh-app .hs-book[data-b="5"]{background:linear-gradient(96deg,#122f36,#5a8f97 8%,#123840 13%,#2c6670 18%,#173e47);color:#f3dca5}

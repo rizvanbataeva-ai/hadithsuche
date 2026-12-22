@@ -16,13 +16,13 @@ const de={
  versions:n=>de.number(n)+' '+(n===1?'Fassung':'Fassungen'),
 
  // collections
- titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa'],
- authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya'],
+ titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya'],
+ authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya'],
  short:['Buchari','Muslim','Abu Dawud'],
- amount:(b,n)=>b<3?de.hadiths(n):b===3?de.passages(n):'1 Auszug',
+ amount:(b,n)=>b<3?de.hadiths(n):b===4?'1 Auszug':de.passages(n),
  hadith:n=>'Hadith '+n,
  range:(low,high)=>'Nr. '+low+(high>low?' bis '+high:''),
- place:(b,no,inside)=>b<3?(no?'Buch '+no:'Einleitung')+(inside?', Nr. '+inside:''):b===3?(no?'Kapitel '+no:'Einleitung')+' · Seite '+inside:'Band 10 · Seite '+inside,
+ place:(b,no,inside)=>b<3?(no?'Buch '+no:'Einleitung')+(inside?', Nr. '+inside:''):b===3?(no?'Kapitel '+no:'Einleitung')+' · Seite '+inside:b===5?(no?'Kapitel '+no:'Einleitung')+', Nr. '+inside:'Band 10 · Seite '+inside,
  credit:by=>'Überliefert von '+by,
  start:t=>t,
  grade:t=>t,
@@ -55,7 +55,7 @@ const de={
  goOn:'Weiterlesen',readHadith:'Ganzen Hadith lesen',readPassage:'Textstelle lesen',sourceOf:t=>'Quelle und Details · '+t,
  reading:'Lesebereich',textLanguage:'Sprache der Übersetzung',only:{de:'Deutsch',ru:'Русский'},excerptOf:'Deutsch · Auszug',excerpt:'Auszug',
  brief:'Kurz gesagt',chain:'Überlieferungskette',graded:t=>'Einstufung: '+t,
- toOriginal:'Zum Original',arabic:'Arabisch',showArabic:'Arabischen Text anzeigen',hideArabic:'Ausblenden',source:'Quelle ansehen',
+ toOriginal:'Zum Original',arabic:'Arabisch',showArabic:'Arabischen Text anzeigen',hideArabic:'Ausblenden',source:'Quelle ansehen',arabicFrom:'Arabischer Text: islamhouse.com',
 
  // listening
  player:'Audioplayer',position:'Wiedergabeposition',previous:'Vorheriger Text',next:'Nächster Text',
@@ -77,7 +77,7 @@ const de={
  shareFailed:'Bitte Text kopieren oder Bild sichern.',marked:'Text zum Kopieren markiert',copied:'Text kopiert',
 
  // welcome and help
- welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch.',begin:'Los geht’s',
+ welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid und al-ʿAqida al-Wasitiyya.',begin:'Los geht’s',
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
@@ -91,7 +91,8 @@ const de={
   'Vorgelesen wird mit der Stimme deines iPhones. Kein Ton? Schalte den Lautlos-Modus aus. Wenn der Bildschirm gesperrt wird, macht sie eine Pause. Eine schönere Stimme lädst du unter Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen.',
   'ﷺ heißt „Friede und Segen seien auf ihm“, (r.a.) „möge Allah mit ihm oder ihr zufrieden sein“, (a.s.) „Friede sei auf ihm“.',
   '„Schwach überliefert“ bedeutet, dass Gelehrte die Überlieferung nicht als gesichert einstufen. „Sinngemäße Übersetzung“ gibt den Sinn wieder, nicht jedes Wort.',
-  'Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.'
+  'Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.',
+  'Der arabische Text von al-ʿAqida al-Wasitiyya stammt von islamhouse.com (Ausgabe von ʿAlawi ibn ʿAbd al-Qadir as-Saqqaf).'
  ],
  bot:['HadithSuche bei Telegram','Derselbe Bestand als Bot'],
 
@@ -120,13 +121,13 @@ const ru={
  chapters:n=>some(n,'глава','главы','глав'),
  versions:n=>some(n,'вариант','варианта','вариантов'),
 
- titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава'],
- authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия'],
+ titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя'],
+ authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия'],
  short:['Бухари','Муслим','Абу Дауд'],
- amount:(b,n)=>b<3?ru.hadiths(n):b===3?ru.passages(n):ru.passages(n)+' · на немецком',
+ amount:(b,n)=>b<3?ru.hadiths(n):b===4?ru.passages(n)+' · на немецком':ru.passages(n),
  hadith:n=>'Хадис '+n,
  range:(low,high)=>'№'+NB+low+(high>low?'–'+high:''),
- place:(b,no,inside)=>b<3?(no?'Книга '+no:'Введение')+(inside?', № '+inside:''):b===3?(no?'Глава '+no:'Введение')+' · с. '+inside:'Том 10 · с. '+inside,
+ place:(b,no,inside)=>b<3?(no?'Книга '+no:'Введение')+(inside?', № '+inside:''):b===3?(no?'Глава '+no:'Введение')+' · с. '+inside:b===5?(no?'Глава '+no:'Введение')+', № '+inside:'Том 10 · с. '+inside,
  credit:by=>{
   if(/^(?:другая |сподвижник не назван|передатчик |неизвестный )/.test(by))return big(by)
   const people=by.replace(/\([^()]*\)/g,'').replace(/\([^()]*\)/g,'').split(/[,;] (?:со слов|от|по словам|свидетель:|жена|мать|вольноотпущенник|муэдзин|человек|через|о|вероятно|служивший|принёсших) /)[0]
@@ -159,7 +160,7 @@ const ru={
  goOn:'Читать дальше',readHadith:'Читать весь хадис',readPassage:'Читать отрывок',sourceOf:t=>'Источник и сведения · '+t,
  reading:'Область чтения',textLanguage:'Язык перевода',only:{de:'На немецком',ru:'На русском'},excerptOf:'На немецком · отрывок',excerpt:'Отрывок',
  brief:'Коротко',chain:'Цепочка передатчиков',graded:t=>'Оценка: '+t,
- toOriginal:'К оригиналу',arabic:'На арабском',showArabic:'Показать арабский текст',hideArabic:'Скрыть',source:'Открыть источник',
+ toOriginal:'К оригиналу',arabic:'На арабском',showArabic:'Показать арабский текст',hideArabic:'Скрыть',source:'Открыть источник',arabicFrom:'Арабский текст: islamhouse.com',
 
  player:'Проигрыватель',position:'Место воспроизведения',previous:'Предыдущий текст',next:'Следующий текст',
  play:'Слушать',pause:'Пауза',playText:t=>'Слушать: '+t,stop:'Остановить',
@@ -177,7 +178,7 @@ const ru={
  card:'Карточка с переводом и оригиналом',cardOf:t=>'Карточка: '+t,
  shareFailed:'Скопируйте текст или скачайте картинку.',marked:'Текст выделен для копирования',copied:'Текст скопирован',
 
- welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда и Китаб ат-Таухид полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
+ welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид и Аль-Акыда аль-Васитыя полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
@@ -193,7 +194,8 @@ const ru={
   '«Слабый хадис» означает, что учёные не считают это предание достоверно установленным. «Смысловой перевод» и «Примерный перевод» передают смысл, а не каждое слово.',
   'Где русского перевода ещё нет, показан немецкий.',
   'Русские переводы без пометки «Примерный перевод» взяты с сайта isnad.link (перевод аль-Бухари основан на переводе Абдуллы Нирши). У каждого такого хадиса это указано.',
-  'Немецкие переводы и тексты с пометкой «Примерный перевод» сделаны с помощью ИИ. Главным остаётся арабский текст. С религиозными вопросами обращайтесь к знающим людям.'
+  'Немецкие переводы и тексты с пометкой «Примерный перевод» сделаны с помощью ИИ. Главным остаётся арабский текст. С религиозными вопросами обращайтесь к знающим людям.',
+  'Арабский текст «Аль-Акыды аль-Васитыи» взят с сайта islamhouse.com (издание Алави ибн Абд аль-Кадира ас-Саккафа).'
  ],
  bot:['HadithSuche в Telegram','Те же хадисы в боте'],
 
@@ -469,7 +471,35 @@ ru.contentsOf=[list(`
 Аллаха не просят быть заступником перед Его творениями
 Как Пророк ﷺ оберегал границы единобожия и закрывал пути к ширку
 Слова Аллаха: «Не оценили они Аллаха должным образом» (39:67)`),list(`
-Что такое поклонение?`)]
+Что такое поклонение?`),list(`
+Вступление
+Вера в качества Аллаха
+Сура «Искренность» и Аят аль-Курси
+Первый и Последний, жизнь, знание и сила
+Слух, зрение и воля
+Любовь и милость
+Довольство, гнев и неприязнь
+Приход Аллаха в День воскресения
+Лик, Руки и Глаза
+Аллах слышит и видит
+Хитрость против Его врагов
+Прощение и могущество; нет равного Ему
+У Аллаха нет ни сына, ни сотоварища
+Вознесение над Троном и высота Аллаха
+Аллах с Его творениями
+Речь Аллаха
+Верующие увидят Аллаха
+Качества Аллаха в Сунне
+Приверженцы Сунны — середина между течениями
+Высота Аллаха, Его близость и то, что Он с творениями
+Коран — Речь Аллаха; лицезрение Аллаха
+Вера в Последний день
+Вера в предопределение
+Вера — это слова и дела
+Сподвижники и семья Пророка ﷺ
+Чудеса приближённых Аллаха
+Путь приверженцев Сунны
+Нравы приверженцев Сунны`)]
 
 // The language for a first visit: Russian where the phone speaks Russian or a language whose speakers mostly read it.
 const READS_RU=/^(?:ru|be|kk|ky|uz|tg|tk|tt|ba|ce|inh|av|kum|lez|dar|os)\b/i
