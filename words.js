@@ -47,6 +47,9 @@ const de={
  allVolumes:'Alle Bücher',allChapters:'Alle Kapitel',
  hitsFor:(hits,word)=>hits+' für „'+word+'“',
  best:n=>'Das sind die '+n+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer.',
+ bookHead:'Buch',booksHead:'Bücher',foundIn:n=>'In den Texten gefunden: '+n,
+ lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya'],lensLabel:'Buch wählen',
+ shownIn:{ru:'Du hast auf Russisch gesucht, darum stehen die Texte auf Russisch.',ar:'Du hast auf Arabisch gesucht, darum steht der arabische Text da.'},
  didYouMean:t=>'Meintest du „'+t+'“?',linkFound:t=>'Link erkannt · '+t,
  whereTo:'Wo möchtest du suchen?',
 
@@ -153,6 +156,9 @@ const ru={
  allVolumes:'Все книги',allChapters:'Все главы',
  hitsFor:(hits,word)=>'«'+word+'»: '+hits,
  best:n=>'Показаны '+n+' лучших результатов. Добавьте ещё слово, чтобы уточнить поиск.',
+ bookHead:'Книга',booksHead:'Книги',foundIn:n=>'Найдено в текстах: '+n,
+ lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя'],lensLabel:'Выбрать книгу',
+ shownIn:{de:'Вы искали по-немецки, поэтому тексты показаны на немецком.',ar:'Вы искали по-арабски, поэтому показан арабский текст.'},
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
 

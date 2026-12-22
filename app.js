@@ -123,8 +123,16 @@ const brief=(s,n)=>{
 // what people type for the two books without numbers
 const spellings={
  3:'kitab at tauhid tawhid tawheed tauheed kitabut kitabuttauhid китаб ат таухид тавхид التوحيد',
- 4:'madschmu al fatawa majmu majmoo majmū madshmu madjmu fatwa fatawaa fatava ibn taymiyya маджму аль фатава ибн таймия مجموع الفتاوى',
- 5:'aqida aqidah akida aqeeda aqeedah wasitiyya wasitiyyah wasitiya wasitiyah wasatiya wasatiyyah wasitija акыда акида акыйда васитыя васития васитийя васатия васатыя العقيدة الواسطية'
+ 4:'madschmu al fatawa majmu majmoo majmū madshmu madjmu fatwa fatawaa fatava ibn taymiyya taimiyya taymiya taimiya taimija маджму аль фатава ибн таймия таймийя таймии ابن تيمية مجموع الفتاوى',
+ 5:'aqida aqidah akida akidah aqeeda aqeedah wasitiyya wasitiyyah wasitiya wasitiyah wasatiya wasatiyyah wasitija taymiyya taimiyya taymiya taimiya taimija акыда акида акыйда акыды акиды васитыя васития васитийя васатия васатыя васитыи васитии таймия таймийя таймии ابن تيمية العقيدة الواسطية'
+}
+// a book named by its title or its author, in one word or several: «Wasitiyya», «al-ʿAqida al-Wasitiyya», «Ibn Taimiyya», «Китаб ат-Таухид»
+const particles=new Set(['al','at','ad','an','ar','as','ash','ul','ibn','bin','аль','ат','ад','ан','ар','ас','аш','ибн'])
+function namesBook(b,fragment){
+ const names=clean(spellings[b]).split(' '),words=fragment.split(' ').filter(w=>!particles.has(w))
+ if(!words.some(w=>w.length>2))return false
+ // each word is one of the names or the start of a long one; the last of several may still be half typed
+ return words.every((w,k)=>names.some(n=>n===w&&w.length>3||n.startsWith(w)&&(n.length>5||k>0&&k===words.length-1)))
 }
 // the order of the books on the shelf and in the list of sources: the full book before the single excerpt
 const BOOKS=[3,5,4]
@@ -265,7 +273,7 @@ function lookup(text){
  }
  if(fragment.length<2)return {list:[],kind:'short'}
  let cols=[]
- if(scope<0&&fragment.length>2)cols=[0,1,2,...BOOKS].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):clean(spellings[i]).split(' ').some(n=>n.length>5&&n.startsWith(fragment)))
+ if(scope<0&&fragment.length>2)cols=[0,1,2,...BOOKS].filter(i=>i<3?collectionTerms[i].some(n=>n.startsWith(fragment)):namesBook(i,fragment))
  const from=sourceOf(text),words=from<0?text:text.replace(/^\s*(?:(?:sahih|sunan|сахих|сунан)\s+)?(?:(?:al|abu|abi|аль|абу|аби)[\s-]+)?[\p{L}’'‘-]+\s+/iu,'')
  const l=finder.langOf(words),engine=data.engine(l)
  if(!engine)return {list:[],kind:'wait'}
@@ -273,8 +281,9 @@ function lookup(text){
  const r=engine.search(words,{from:a,to:z})
  if(!r.hits.length&&scope<0&&!cols.length&&fragment.length>3)cols=[0,1,2].filter(i=>collectionTerms[i].some(n=>oneEdit(fragment,n)))
  const heads=l==='ar'?headings(words,a,z):[]
- if(heads.length)return {list:heads.concat(r.hits.filter(i=>!heads.includes(i))),count:r.count+heads.filter(i=>!r.hits.includes(i)).length,terms:r.terms,lang:l,kind:'text',cols}
- return {list:r.hits,count:r.count,terms:r.terms,lang:l,kind:'text',cols}
+ const all=from<0&&scope<0   // over all books: the results stand in groups
+ if(heads.length)return {list:heads.concat(r.hits.filter(i=>!heads.includes(i))),count:r.count+heads.filter(i=>!r.hits.includes(i)).length,terms:r.terms,lang:l,kind:'text',cols,all}
+ return {list:r.hits,count:r.count,terms:r.terms,lang:l,kind:'text',cols,all}
 }
 // an Arabic chapter heading of a book (Kitab at-Tauhid, al-Aqida al-Wasitiyya) leads to the first passage of that chapter, the best match first
 function headings(text,a,z){
@@ -374,14 +383,26 @@ function conceptFront(){
  const input='<input type="text" class="ds-input" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="'+hint+'" placeholder="'+hint+'" dir="auto" value="'+str(directText)+'">'
  return '<div class="hd-landing'+(scope>=0?' scoped':'')+'">'+headingBar()+'<div class="hd-query" role="search"><div class="hd-find">'+ico('search')+input+reset+filter+'</div>'+btn('done',T.done,'end-search')+'</div><div class="ds-note"></div><div class="ds-matches" hidden></div><div class="wh-current" hidden></div><span class="sr-status" role="status"></span></div>'
 }
-function row(i){
- const d=data.text(i),inside=scope>=0,arabic=asked?.lang==='ar'
+// a row of the results; in a group (grouped) the book stands in the heading, so the row has no cover and no title
+function row(i,grouped=false){
+ const d=data.text(i),inside=scope>=0||grouped,arabic=asked?.lang==='ar'
  const l=arabic?'ar':tongue(d),t=d[l]
  const weak=d.weak?'<em class="hs-weak">'+T.weakWord+'</em>':''
- const line1=(inside?d.n?T.start(d.by||where(d)):d.kind:named(d))+weak
+ const line1=(inside?d.n?T.start(d.by||where(d)):grouped?[d.at,d.kind].filter(Boolean).join(' · '):d.kind:named(d))+weak
  const text=highlight(t,l,118,asked&&spotsIn(t.slice(0,lead(t)),l).length?0:lead(t))
- const leading=inside&&d.n?'<span class="result-no'+(d.n.length>4?' tight':'')+'">'+d.n+'</span>':book(d.b)
- return btn('useHit:'+d.id,leading+info(line1,arabic?'<span lang="ar" dir="rtl">'+text+'</span>':l===ui?text:'<span lang="'+l+'">'+text+'</span>')+ico('right'),'hs-item ds-item')
+ const leading=inside&&d.n?'<span class="result-no'+(d.n.length>4?' tight':'')+'">'+d.n+'</span>':grouped?'':book(d.b)
+ return btn('useHit:'+d.id,leading+info(line1,arabic?'<span lang="ar" dir="rtl">'+text+'</span>':l===ui?text:'<span lang="'+l+'">'+text+'</span>')+ico('right'),'hs-item ds-item'+(grouped&&!leading?' ds-plain':''))
+}
+// A search over all books shows the books that have results as a row of choices, each with its number, and the texts of ONE book below:
+// the book of the best result, until the person chooses another. The results of the other books are not on the screen.
+let only=-1,onlyFor=''   // the book the person chose among the results (-1: not yet), and the search it was chosen for
+const SHELF=[0,1,2,3,5,4]
+const lensRow=(groups,chosen)=>groups.length<2?'':'<div class="ds-lens" role="group" aria-label="'+T.lensLabel+'">'+
+ groups.map(g=>btn('only:'+g.b,T.lens[g.b]+'<small>'+g.ids.length+'</small>','','aria-pressed="'+(chosen===g.b)+'"')).join('')+'</div>'
+function groupsOf(list){
+ const by=new Map()
+ for(const i of list){const b=data.text(i).b;if(!by.has(b))by.set(b,[]);by.get(b).push(i)}
+ return SHELF.filter(b=>by.has(b)).map(b=>({b,ids:by.get(b)}))
 }
 const resultRows=ids=>ids.map(id=>row(data.index(id))).join('')
 const sourceRow=i=>btn('select:'+i,book(i)+info(T.titles[i],amount(i)+' · '+T.contents)+ico('right'),'hs-item ds-item')
@@ -399,13 +420,13 @@ function chapterRows(){
 }
 // Long lists grow while scrolling, so opening them is instant.
 let growing=null
-function grow(tray,list,rows){
+function grow(tray,list,rows,grouped=false){
  growing?.disconnect();growing=null
  const box=tray.querySelector('.ds-list'),end=tray.querySelector('.ds-end')
  tray.list=list;tray.shown=0
  const add=n=>{
   const part=list.slice(tray.shown,tray.shown+n)
-  box.insertAdjacentHTML('beforeend',part.map(row).join(''));tray.shown+=part.length
+  box.insertAdjacentHTML('beforeend',part.map(i=>row(i,grouped)).join(''));tray.shown+=part.length
   if(tray.shown>=list.length){growing?.disconnect();growing=null;if(end.dataset.text)end.textContent=end.dataset.text}
  }
  add(rows)
@@ -451,6 +472,7 @@ function showDirect(text,commit=false,force='',rows=40){
  $('.ds-reset').hidden=!text
  if(input.value!==text)input.value=text
  const query=text.trim()
+ if(!force&&query!==onlyFor){only=-1;onlyFor=query}   // a new search starts with the best book again (opening a text from the list keeps the choice for the way back)
  let found
  if(force){found={list:[data.index(force)],one:true};asked=trail?.asked||null}
  else{
@@ -462,14 +484,15 @@ function showDirect(text,commit=false,force='',rows=40){
  // a search by words shows the text in the language of the search, so the found words can be seen
  if(asked)arFront=asked.lang==='ar'
  if(!found.one&&(found.list.length!==1||found.open||found.cols?.length)){
-  const mark=[ui,scope,chapter,found.kind,query,view||lang,found.kind==='start'?history.slice(0,5).join():''].join('|')
+  const mark=[ui,scope,chapter,found.kind,query,view||lang,only,found.kind==='start'?history.slice(0,5).join():''].join('|')
   const entered=tray.hidden
   now.hidden=true;tray.hidden=false;note.innerHTML=''
   if(tray.mark!==mark||rows>tray.shown){
    tray.mark=mark;tray.list=[];tray.shown=0;tray.label=null
    growing?.disconnect();growing=null
    const list=found.list,count=found.count||list.length
-   const heads=(found.cols||[]).map(sourceRow).join('')
+   // a book that the search names stands first, with a heading of its own, so it is clear what it is
+   const heads=found.cols?.length?sectionHead(found.cols.length>1?T.booksHead:T.bookHead)+found.cols.map(sourceRow).join(''):''
    if(found.kind==='start'||found.kind==='short')tray.innerHTML=suggestions()
    else if(found.kind==='wait')tray.innerHTML=small(T.preparing)
    else if(found.kind==='browse'&&chapter<0){
@@ -485,8 +508,17 @@ function showDirect(text,commit=false,force='',rows=40){
    else{
     const what=()=>found.kind==='number'?(found.ref&&!found.open?title(data.text(list[0]))+' '+found.ref.n+': '+T.versions(list.length):T.hits(list.length)):T.hits(count)
     tray.label=()=>found.kind==='text'?T.hitsFor(what(),brief(query,24)):what()
-    tray.innerHTML=heads+sectionHead(what())+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="'+T.best(list.length)+'"':'')+'></div>'
-    grow(tray,list,rows)
+    if(found.all){
+     const groups=groupsOf(list),chosen=groups.some(g=>g.b===only)?only:data.text(list[0]).b   // until the person chooses: the book of the best result
+     // what the person sees is named: the book (if any), the texts that contain the word, the language of their words
+     const tongueNote=asked&&asked.lang!==ui&&T.shownIn[asked.lang]?'<p class="ds-tongue">'+T.shownIn[asked.lang]+'</p>':''
+     // one book at a time: its results as a long list that grows while scrolling
+     tray.innerHTML=heads+sectionHead(T.foundIn(count))+tongueNote+lensRow(groups,chosen)+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="'+T.best(list.length)+'"':'')+'></div>'
+     grow(tray,groups.find(g=>g.b===chosen).ids,rows,groups.length>1)
+    }else{
+     tray.innerHTML=heads+sectionHead(what())+'<div class="ds-list"></div><div class="ds-end"'+(count>list.length?' data-text="'+T.best(list.length)+'"':'')+'></div>'
+     grow(tray,list,rows)
+    }
    }
   }
   if(entered)fresh(tray)
@@ -1422,6 +1454,7 @@ host.addEventListener('click',ev=>{
   case 'resetMain':discover=true;chapter=-1;showDirect('');searchFocus();break
   case 'done':doneSearch();break
   case 'useHit':chooseHit(arg);break
+  case 'only':only=+arg;showDirect(directText,true);$('.hs-page').scrollTop=0;break
   case 'acceptName':chooseHit(currentPage().id);break
   case 'original':openLong(arg,false,'ar');break
   case 'flip':flipArabic();break

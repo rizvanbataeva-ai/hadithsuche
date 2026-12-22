@@ -135,3 +135,12 @@
 #wh-app .hs-display .hs-lang button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}
 /* the sixth book (al-Aqida al-Wasitiyya) in lists: deep teal, like its cover */
 #wh-app .hs-book[data-b="5"]{background:linear-gradient(96deg,#122f36,#5a8f97 8%,#123840 13%,#2c6670 18%,#173e47);color:#f3dca5}
+/* a search over all books: a row of books to choose from, and the results of one book below (no cover in a row) */
+#wh-app .ds-item.ds-plain{padding-left:.65cqw}
+#wh-app .ds-tongue{margin:0 .65cqw 2.5cqw;color:#a9b9cf;font-size:max(12.5px,3.4cqw);line-height:1.45;text-wrap:pretty}
+/* the choice of a book among the results: pills with the number of results, the chosen one filled */
+#wh-app .ds-lens{display:flex;flex-wrap:wrap;gap:2cqw;margin:1.5cqw .65cqw 2cqw}
+#wh-app .ds-lens button{display:inline-flex;align-items:baseline;gap:1.5cqw;min-height:max(44px,11.5cqw);padding:0 3.8cqw;border-radius:8cqw;background:#ffffff12;color:#d4dfef;font-size:max(13.5px,3.7cqw);font-weight:480;align-items:center}
+#wh-app .ds-lens button small{color:#a9b9cf;font-size:.86em;font-weight:400;font-variant-numeric:tabular-nums}
+#wh-app .ds-lens button[aria-pressed=true]{background:#c3deff;color:#203a59;font-weight:580}
+#wh-app .ds-lens button[aria-pressed=true] small{color:#3d5b80}
