@@ -140,6 +140,8 @@
 #wh-app .hs-book[data-b="7"]{background:linear-gradient(96deg,#2c2c16,#8c8a4a 8%,#2f2f19 13%,#5f5e2c 18%,#35351b);color:#efd495}
 #wh-app .hs-book[data-b="8"]{background:linear-gradient(96deg,#3b171a,#a04a4e 8%,#401a1d 13%,#7c2c30 18%,#431b1f);color:#f0d4a6}
 #wh-app .hs-book[data-b="9"]{background:linear-gradient(96deg,#3a2b14,#9a7a44 8%,#3d2d15 13%,#7d5c2a 18%,#43321a);color:#f1dba6}
+#wh-app .hs-book[data-b="10"]{background:linear-gradient(96deg,#2a1838,#8a62a8 8%,#2d1a3c 13%,#5e3a7a 18%,#341f45);color:#ecd6a2}
+#wh-app .hs-book[data-b="11"]{background:linear-gradient(96deg,#16283d,#5f8fc0 8%,#1a2d44 13%,#2e5a86 18%,#1c3350);color:#eed7a0}
 /* a search over all books: a row of books to choose from, and the results of one book below (no cover in a row) */
 #wh-app .ds-item.ds-plain{padding-left:.65cqw}
 #wh-app .ds-tongue{margin:0 .65cqw 2.5cqw;color:#a9b9cf;font-size:max(12.5px,3.4cqw);line-height:1.45;text-wrap:pretty}

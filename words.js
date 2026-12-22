@@ -16,8 +16,8 @@ const de={
  versions:n=>de.number(n)+' '+(n===1?'Fassung':'Fassungen'),
 
  // collections
- titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat'],
- authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb'],
+ titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat','ar-Risala at-Tadmuriyya','al-ʿAqida al-Hamawiyya al-Kubra'],
+ authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya'],
  short:['Buchari','Muslim','Abu Dawud'],
  amount:(b,n)=>b<3?de.hadiths(n):b===4?'1 Auszug':de.passages(n),
  hadith:n=>'Hadith '+n,
@@ -48,7 +48,7 @@ const de={
  hitsFor:(hits,word)=>hits+' für „'+word+'“',
  best:n=>'Das sind die '+n+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer.',
  bookHead:'Buch',booksHead:'Bücher',foundIn:n=>'In den Texten gefunden: '+n,
- lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf'],lensLabel:'Buch wählen',
+ lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf','Tadmuriyya','Hamawiyya'],lensLabel:'Buch wählen',
  shownIn:{ru:'Du hast auf Russisch gesucht, darum stehen die Texte auf Russisch.',ar:'Du hast auf Arabisch gesucht, darum steht der arabische Text da.'},
  didYouMean:t=>'Meintest du „'+t+'“?',linkFound:t=>'Link erkannt · '+t,
  whereTo:'Wo möchtest du suchen?',
@@ -80,7 +80,7 @@ const de={
  shareFailed:'Bitte Text kopieren oder Bild sichern.',marked:'Text zum Kopieren markiert',copied:'Text kopiert',
 
  // welcome and help
- welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya und vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb.',begin:'Los geht’s',
+ welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya, vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb und die Abhandlungen ar-Risala at-Tadmuriyya und al-ʿAqida al-Hamawiyya von Ibn Taimiyya.',begin:'Los geht’s',
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
@@ -97,7 +97,7 @@ const de={
   'Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.',
   'Der arabische Text von al-ʿAqida al-Wasitiyya stammt von islamhouse.com (Ausgabe von ʿAlawi ibn ʿAbd al-Qadir as-Saqqaf).',
   'Der arabische Text von „Kaschf asch-Schubuhat“ stammt von islamhouse.com. Die Texte von „al-Usul ath-Thalatha“, „al-Qawaʿid al-Arbaʿ“ und „Nawaqid al-Islam“ stammen von ar.wikisource.org (Lizenz CC BY-SA). In den ersten beiden haben wir fehlende Suren- und Versnummern der Koranverse nach dem Koran ergänzt.',
-  'Die deutschen und russischen Texte dieser vier Bücher sind eigene Übersetzungen mit Hilfe von KI. Sie sind nicht von einem Fachmann geprüft. Maßgeblich ist der arabische Text.'
+  'Der arabische Text von  Sie sind nicht von einem Fachmann geprüft. Maßgeblich ist der arabische Text.'
  ],
  bot:['HadithSuche bei Telegram','Derselbe Bestand als Bot'],
 
@@ -126,8 +126,8 @@ const ru={
  chapters:n=>some(n,'глава','главы','глав'),
  versions:n=>some(n,'вариант','варианта','вариантов'),
 
- titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат'],
- authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб'],
+ titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат','Ат-Тадмурия','Аль-Хамавийя'],
+ authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия'],
  short:['Бухари','Муслим','Абу Дауд'],
  amount:(b,n)=>b<3?ru.hadiths(n):b===4?ru.passages(n)+' · на немецком':ru.passages(n),
  hadith:n=>'Хадис '+n,
@@ -159,7 +159,7 @@ const ru={
  hitsFor:(hits,word)=>'«'+word+'»: '+hits,
  best:n=>'Показаны '+n+' лучших результатов. Добавьте ещё слово, чтобы уточнить поиск.',
  bookHead:'Книга',booksHead:'Книги',foundIn:n=>'Найдено в текстах: '+n,
- lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф'],lensLabel:'Выбрать книгу',
+ lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф','Тадмурия','Хамавийя'],lensLabel:'Выбрать книгу',
  shownIn:{de:'Вы искали по-немецки, поэтому тексты показаны на немецком.',ar:'Вы искали по-арабски, поэтому показан арабский текст.'},
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
@@ -186,7 +186,7 @@ const ru={
  card:'Карточка с переводом и оригиналом',cardOf:t=>'Карточка: '+t,
  shareFailed:'Скопируйте текст или скачайте картинку.',marked:'Текст выделен для копирования',copied:'Текст скопирован',
 
- welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя и четыре малые книги Мухаммада ибн Абд аль-Ваххаба полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
+ welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя, четыре малые книги Мухаммада ибн Абд аль-Ваххаба и трактаты «Ат-Тадмурия» и «Аль-Хамавийя» Ибн Таймии полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
@@ -205,7 +205,9 @@ const ru={
   'Немецкие переводы и тексты с пометкой «Примерный перевод» сделаны с помощью ИИ. Главным остаётся арабский текст. С религиозными вопросами обращайтесь к знающим людям.',
   'Арабский текст «Аль-Акыды аль-Васитыи» взят с сайта islamhouse.com (издание Алави ибн Абд аль-Кадира ас-Саккафа).',
   'Арабский текст «Кашф аш-шубухат» взят с сайта islamhouse.com, а «Аль-Усуль ас-саляса», «Аль-Кава‘ид аль-арба‘» и «Навакид аль-Ислам» — с сайта ar.wikisource.org (лицензия CC BY-SA). В первых двух недостающие номера сур и аятов мы добавили сами, сверив их с текстом Корана.',
-  'Русские и немецкие тексты этих четырёх книг — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
+  'Арабский текст «Ат-Тадмурии» взят с сайта ar.wikisource.org (лицензия CC BY-SA). В цифровом списке были опечатки; мы их исправили и добавили номера аятов там, где аят встречается в Коране только один раз. В некоторых местах оригинал неполон; тогда в переводе стоит пояснение в круглых скобках.',
+   'Арабский текст «Аль-Хамавийи» тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Он оцифрован с ошибками, мы исправили их, сверяя с текстом Корана. В повреждённых местах перевод передаёт смысл, а пропуски стоят в круглых скобках.',
+   'Русские и немецкие тексты этих четырёх книг и трактатов «Ат-Тадмурия» и «Аль-Хамавийя» — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
  ],
  bot:['HadithSuche в Telegram','Те же хадисы в боте'],
 
@@ -544,7 +546,39 @@ ru.contentsOf=[list(`
 Тот, кто по неведению впал в ширк и раскаялся
 Достаточно ли слов «Нет божества, кроме Аллаха»?
 Просьба о помощи к присутствующему и к другим
-Единобожие сердцем, языком и делом`)]
+Единобожие сердцем, языком и делом`),list(`
+Вступление: предмет и устройство трактата
+Подтверждение одних свойств — подтверждение остальных
+Суждение о свойствах подобно суждению о сущности
+Какие свойства подтверждаются
+Итоговая глава
+Второе правило: вера в то, о чём сообщил Посланник
+Третье правило: явный смысл текстов
+Четвёртое правило: свойства Аллаха отличны от свойств творений
+Пятое правило: знание о том, о чём нам сообщено
+Шестое правило: что можно и чего нельзя отрицать и утверждать об Аллахе
+Путь тех, кто отрицает свойства
+Кто подтверждает одни свойства, должен подтвердить и остальные
+Седьмое правило: то, на что указывает предание, познаётся и разумом
+Единобожие в поклонении
+Вторая основа: право Посланника
+Растворение (фана) у суфиев и других: три вида`),list(`
+Вопрос и ответ, верность Корану, Сунне и саляфам
+Лучшие поколения и ложное мнение, будто поздние знают больше
+Доводы из Корана и Сунны о возвышенности Аллаха над Троном
+Ни один салаф не возражал, и истоки отрицания
+Общее правило и три группы уклонившихся
+Ранние имамы: аль-Аузаи, Малик, Рабиа и Ибн аль-Маджишун
+Абу Ханифа и имамы о возвышенности Аллаха
+Суждение имамов о джахмитах
+Ибн Аби Заманин, аль-Хаттаби и другие свидетели учения саляфов
+Аль-Мухасиби и Ибн Хафиф об именах и свойствах Аллаха
+Ибн Хафиф о вере суфиев и ложных путях
+Другие свидетели: аль-Джилани, Ибн Абд аль-Барр, аль-Байхаки, Абу Яла
+Аль-Ашари в «Макалят» и «Ибана»
+Аль-Бакиллани и аль-Джувейни, свидетели из числа каламистов
+Нет противоречия в текстах, и шесть способов понимания
+Заключение и мольба о прямом пути`)]
 
 // The language for a first visit: Russian where the phone speaks Russian or a language whose speakers mostly read it.
 const READS_RU=/^(?:ru|be|kk|ky|uz|tg|tk|tt|ba|ce|inh|av|kum|lez|dar|os)\b/i
