@@ -1,0 +1,179 @@
+/* The computer version: ONE window with a rail (books and search), the phone screen as the reading column and a
+   side column (hadith of the day, last texts, how it works), on a living background. Colours and the logo are those
+   of the phone version. Only a window wider than 900px with a mouse shows it; the phone and the tablet stay as they are.
+   Motion rules: press = a small squeeze or a key going down, fast ease-out; hover only changes colour or light;
+   the background moves slowly and only with transform and opacity. */
+body>.dk-bg,body>#wh-app .dk-rail,body>#wh-app .dk-right{display:none}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ :root{--dk-out:cubic-bezier(.23,1,.32,1);--dk-io:cubic-bezier(.77,0,.175,1);
+  --dk-rail:clamp(250px,19vw,340px);--dk-mid:clamp(560px,41vw,820px);--dk-side:clamp(300px,23vw,440px);--dk-gap:clamp(10px,.9vw,16px)}
+ [hidden]{display:none!important}
+
+ /* the window: rail | reading column | side column, all inside one glass pane */
+ body>#wh-app{display:grid;grid-template-columns:var(--dk-rail) var(--dk-mid);grid-template-rows:minmax(0,1fr);column-gap:var(--dk-gap);width:max-content;max-width:100%;height:min(calc(100dvh - 32px),1280px);padding:14px;box-sizing:border-box;position:relative;z-index:1;animation:dk-window .6s var(--dk-out) both}
+ body>#wh-app:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:36px;background:linear-gradient(160deg,#ffffff16,#ffffff05 38%,#ffffff0b),#222831d1;box-shadow:inset 0 1px 1px #ffffff38,inset 0 -1px 1px #ffffff12,inset 1px 0 1px #ffffff16,0 0 0 1px #ffffff0a,0 50px 90px -34px #000d,0 14px 30px -14px #0008;-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}
+ body>#wh-app .hd-sample{grid-column:2;grid-row:1;min-height:0;height:100%;display:flex;justify-content:center}
+ body>#wh-app .hs-device{width:100%;height:100%;max-height:none;min-height:0;flex:none;box-shadow:inset 0 1px 1px #ffffff30,0 18px 36px -18px #000c,0 0 0 1px #ffffff0b}
+ body>#wh-app .dk-rail{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:14px;min-height:0;padding:8px 0 0}
+ body>#wh-app .dk-right{grid-column:3;grid-row:1;display:none;flex-direction:column;gap:var(--dk-gap);min-height:0;overflow-y:auto;scrollbar-width:none}
+ body>#wh-app .dk-right::-webkit-scrollbar{display:none}
+ body>#wh-app .dk-rail,body>#wh-app .dk-right{font-family:HSInter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#d4dfef}
+ body>#wh-app .dk-rail button,body>#wh-app .dk-right button{cursor:pointer;text-align:left}
+ @media (min-width:1240px){
+  body>#wh-app{grid-template-columns:var(--dk-rail) var(--dk-mid) var(--dk-side)}
+  body>#wh-app .dk-right{display:flex}
+ }
+ @keyframes dk-window{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+
+ /* what a computer has no use for: the pill menu of the phone (the rail does it), its dark veil */
+ /* (it stays in the page, only thin and invisible: app.js measures the free room above it) */
+ body>#wh-app .hs-dock nav{visibility:hidden;pointer-events:none;height:1px;min-height:0;padding:0;overflow:hidden}
+ body>#wh-app .hs-dock{background:none;padding-top:0}
+ body>#wh-app .hs-page{padding-bottom:calc(var(--btm) + 6cqw)}
+ /* the rail has the name, the language and the history, so the header of the search page is not needed twice;
+    inside a book (header with the way back) it stays */
+ body>#wh-app .hd-landing:not(.scoped) .hd-head{display:none}
+ /* the phone squeezes every button to 94%: too much for a wide row. The squeeze is done by desk.js, by width. */
+ body>#wh-app .hs-device :is(button,a):active{transform:none;opacity:.86}
+
+ /* tiles of the side column: the same glass, one step lighter than the window */
+ body>#wh-app .dk-card{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(165deg,#ffffff17,#ffffff06 45%,#ffffff0b),#2f3540b8;box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 1px #ffffff10,0 14px 28px -16px #000a,0 3px 8px -4px #0005}
+ body>#wh-app .dk-right>.dk-card{padding:18px 18px 16px;flex:none}
+ /* a soft light under the pointer; its place is set by desk.js */
+ body>#wh-app :is(.dk-card,.dk-book,.dk-item,.dk-row-item,.dk-btn,.dk-step):before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0),#c3deff1c,transparent 66%)}
+ body>#wh-app :is(.dk-book,.dk-item,.dk-row-item,.dk-btn,.dk-step):before{background:radial-gradient(130px circle at var(--mx,50%) var(--my,50%),#c3deff26,transparent 70%)}
+ body>#wh-app :is(.dk-card,.dk-book,.dk-item,.dk-row-item,.dk-btn,.dk-step):hover:before{opacity:1}
+ body>#wh-app .dk-right h3{margin:0 0 12px;font-size:11.5px;line-height:1;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:#94a8c2}
+
+ /* entrance, once: the rail first, then the cards one after another */
+ @keyframes dk-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ body>#wh-app .dk-rail{animation:dk-rise .5s var(--dk-out) .05s both}
+ body>#wh-app .dk-right>:nth-child(1){animation:dk-rise .5s var(--dk-out) .1s both}
+ body>#wh-app .dk-right>:nth-child(2){animation:dk-rise .5s var(--dk-out) .15s both}
+ body>#wh-app .dk-right>:nth-child(3){animation:dk-rise .5s var(--dk-out) .21s both}
+ body>#wh-app .dk-right>:nth-child(4){animation:dk-rise .5s var(--dk-out) .27s both}
+
+ /* the rail: every entry says in two words what it does */
+ body>#wh-app .dk-rail{--ih:54px}
+ @media (max-height:820px){body>#wh-app .dk-rail{--ih:44px}body>#wh-app .dk-item small{display:none}}
+ body>#wh-app .dk-brand{display:flex;align-items:center;gap:12px;padding:0 10px 2px}
+ body>#wh-app .dk-brand svg{width:34px;height:32px;flex:none}
+ body>#wh-app .dk-brand b{font-size:20px;font-weight:600;letter-spacing:-.03em;color:#eef3fb}
+ body>#wh-app .dk-nav{position:relative;display:flex;flex-direction:column;gap:4px;flex:none}
+ body>#wh-app .dk-lens{position:absolute;left:0;right:0;top:0;height:var(--ih);border-radius:16px;pointer-events:none;transform:translateY(calc(var(--i,0)*(var(--ih) + 4px)));transition:transform .45s var(--dk-io),opacity .3s ease;background:radial-gradient(ellipse 75% 31% at 50% 108%,#fff6,#fff1 47%,transparent 78%),radial-gradient(ellipse 80% 42% at 50% -11%,#fff8,#fff1 54%,transparent 80%),linear-gradient(130deg,#ffffff2b,#ffffff0d 57%,#ffffff1d);box-shadow:inset 1px 1px 2px #fff7,inset -1px -1px 2px #fff4,0 6px 12px #0003}
+ body>#wh-app .dk-away .dk-lens{opacity:.4}
+ body>#wh-app .dk-item{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-start;gap:12px;height:var(--ih);padding:0 12px;border-radius:16px;color:#b9c6d8;overflow:hidden;transition:color .15s ease,transform .16s var(--dk-out)}
+ body>#wh-app .dk-item .dk-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+ body>#wh-app .dk-item .dk-tx b{font-size:15px;font-weight:540;letter-spacing:-.005em}
+ body>#wh-app .dk-item small{font-size:12px;line-height:1.2;color:#8396ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body>#wh-app .dk-item[aria-current]{color:#fff}
+ body>#wh-app .dk-item[aria-current] small{color:#c9d8ec}
+ body>#wh-app .dk-item[aria-current] .dk-i{filter:drop-shadow(0 0 4px #fff9)}
+ body>#wh-app .dk-i{width:21px;height:21px;flex:none}
+ body>#wh-app .dk-item kbd{margin-left:auto}
+ /* keys: a lit top edge, a dark lower edge; pressing sinks them */
+ body>#wh-app kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:8px;font:600 12px/1 HSInter,system-ui,sans-serif;color:#dbe6f4;background:linear-gradient(#ffffff22,#ffffff0b);box-shadow:inset 0 1px 0 #ffffff40,0 2px 0 #0000007a,0 4px 7px #0004;transition:transform .12s var(--dk-out),box-shadow .12s var(--dk-out)}
+ body>#wh-app kbd.dk-down{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff40,0 0 0 #0000007a,0 1px 2px #0004;color:#fff}
+ body>#wh-app .dk-books{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin;scrollbar-color:#b6cfed44 transparent;-webkit-mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 18px),transparent)}
+ body>#wh-app .dk-label{margin:12px 10px 6px;font-size:11.5px;line-height:1;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:#94a8c2}
+ body>#wh-app .dk-label:first-child{margin-top:4px}
+ body>#wh-app .dk-book,body>#wh-app .dk-row-item{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:7px 10px;border-radius:15px;overflow:hidden;transition:background-color .15s ease,box-shadow .15s ease,transform .16s var(--dk-out)}
+ body>#wh-app .dk-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+ body>#wh-app .dk-t b{font-size:14px;line-height:1.25;font-weight:540;color:#dfe7f3;letter-spacing:-.005em}
+ body>#wh-app .dk-t small{font-size:12px;line-height:1.3;color:#8fa0b6;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body>#wh-app .dk-book[aria-current]{background:#c3deff24;box-shadow:inset 0 0 0 1px #c3deff38}
+ body>#wh-app .dk-book[aria-current] .dk-t b{color:#fff}
+ /* a little volume: the cloth, the foil, and it lifts when the pointer comes */
+ body>#wh-app .dk-spine{position:relative;flex:none;width:28px;height:38px;border-radius:4px 6px 6px 4px;background:linear-gradient(96deg,var(--deep),var(--cloth) 14%,var(--deep) 21%,var(--cloth));box-shadow:inset 0 0 0 1px #ffffff26,inset 0 1px 1px #ffffff40,0 4px 7px #0007;transition:transform .2s var(--dk-out)}
+ body>#wh-app .dk-spine:after{content:"";position:absolute;left:32%;right:18%;top:28%;height:2px;border-radius:2px;background:var(--foil);box-shadow:0 6px 0 var(--foil);opacity:.85}
+ body>#wh-app .dk-foot{display:flex;align-items:center;gap:8px;flex:none}
+ body>#wh-app .dk-seg{position:relative;display:flex;flex:1;padding:3px;border-radius:14px;background:#00000033;box-shadow:inset 0 1px 3px #0008}
+ body>#wh-app .dk-seg button{flex:1;height:36px;border-radius:11px;text-align:center;font-size:13px;font-weight:600;letter-spacing:.04em;color:#9db0c8;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,transform .16s var(--dk-out)}
+ body>#wh-app .dk-seg button[aria-pressed=true]{background:linear-gradient(#ffffff2e,#ffffff17);color:#fff;box-shadow:inset 0 1px 1px #fff6,0 2px 0 #0006,0 4px 8px #0004}
+ body>#wh-app .dk-help{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;color:#b9c6d8;background:linear-gradient(#ffffff1c,#ffffff0b);box-shadow:inset 0 1px 1px #ffffff30,0 2px 0 #0006,0 4px 8px #0003;transition:background-color .15s ease,box-shadow .15s ease,transform .16s var(--dk-out)}
+
+ /* the hadith of the day */
+ body>#wh-app .dk-dayhead{display:flex;align-items:center;gap:12px}
+ body>#wh-app .dk-dayhead span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+ body>#wh-app .dk-dayhead b{font-size:14px;font-weight:560;color:#e8eff9}
+ body>#wh-app .dk-dayhead small{font-size:12px;color:#8fa0b6}
+ body>#wh-app .dk-ar{margin:14px 0 8px;font:400 21px/1.9 HSAmiri,serif;text-align:right;direction:rtl;color:#f1f5fb;letter-spacing:0}
+ body>#wh-app .dk-tr{margin:0;font-size:14.5px;line-height:1.62;color:#d4dfef;max-width:65ch;text-wrap:pretty}
+ body>#wh-app .dk-credit{display:block;margin-top:8px;font-size:12px;color:#8fa4be}
+ body>#wh-app .dk-row{display:flex;gap:10px;margin-top:16px}
+ /* buttons are keys: a lit edge on top, a solid edge below, they sink when pressed */
+ body>#wh-app .dk-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:15px;overflow:hidden;font-size:14.5px;font-weight:600;transition:filter .15s ease,transform .1s var(--dk-out),box-shadow .1s var(--dk-out)}
+ body>#wh-app .dk-main{flex:1;background:linear-gradient(#d6e8ff,#b9d6fb);color:#1c3556;box-shadow:inset 0 1px 1px #fff,0 3px 0 #6d9bd1,0 12px 20px -10px #6aa3e89a}
+ body>#wh-app .dk-round{flex:none;width:46px;background:linear-gradient(#ffffff22,#ffffff0e);color:#d4dfef;box-shadow:inset 0 1px 1px #ffffff34,0 3px 0 #00000070,0 8px 14px -8px #0008}
+ body>#wh-app .dk-round .dk-i{transition:transform .35s var(--dk-io)}
+ body>#wh-app .dk-round:hover .dk-i{transform:rotate(180deg)}
+ body>#wh-app .dk-main .dk-i{transition:transform .2s var(--dk-out)}
+ body>#wh-app .dk-main:hover .dk-i{transform:translateX(3px)}
+ body>#wh-app .dk-recent .dk-row-item{margin:0 -8px;width:calc(100% + 16px)}
+ body>#wh-app .dk-none{margin:0;font-size:13.5px;line-height:1.55;color:#8fa0b6}
+
+ /* how it works + the size of the library (fills the rest of the column) */
+ body>#wh-app .dk-right>.dk-how{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+ body>#wh-app .dk-steps{display:flex;flex-direction:column;gap:6px}
+ body>#wh-app .dk-step{position:relative;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;gap:12px;width:100%;padding:9px 10px;margin:0 -2px;border-radius:14px;overflow:hidden;color:inherit;transition:background-color .15s ease,transform .16s var(--dk-out)}
+ body>#wh-app .dk-step i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 12.5px/1 HSInter,system-ui,sans-serif;font-style:normal;color:#dbe8fa;background:linear-gradient(#ffffff26,#ffffff0e);box-shadow:inset 0 1px 1px #ffffff40,0 2px 0 #0006}
+ body>#wh-app .dk-step span{display:flex;flex-direction:column;gap:2px;min-width:0}
+ body>#wh-app .dk-step b{font-size:14px;font-weight:560;color:#e4edf9;line-height:1.3}
+ body>#wh-app .dk-step small{font-size:12.5px;line-height:1.4;color:#8fa0b6}
+ body>#wh-app .dk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:14px}
+ body>#wh-app .dk-stat{display:flex;flex-direction:column;gap:3px;padding:11px 10px 10px;border-radius:14px;background:#00000026;box-shadow:inset 0 1px 3px #0006,0 1px 0 #ffffff12}
+ body>#wh-app .dk-stat b{font-size:19px;line-height:1;font-weight:620;letter-spacing:-.02em;color:#eef4fc;font-variant-numeric:tabular-nums}
+ body>#wh-app .dk-stat small{font-size:11.5px;color:#8fa0b6;line-height:1.2}
+ body>#wh-app .dk-key{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #ffffff12}
+ body>#wh-app .dk-key:nth-of-type(1){border-top:0;padding-top:0}
+ body>#wh-app .dk-key span{display:flex;gap:6px;flex:none}
+ body>#wh-app .dk-key em{font-style:normal;font-size:13px;color:#a9b9cf;text-align:right}
+ @media (max-height:1000px){body>#wh-app .dk-keys{display:none}}
+ @media (max-height:1040px){body>#wh-app .dk-step small{display:none}body>#wh-app .dk-steps{gap:2px}}
+ @media (max-height:960px){body>#wh-app .dk-recent .dk-row-item:nth-child(n+4){display:none}}
+ @media (max-height:800px){body>#wh-app .dk-recent{display:none}}
+
+ /* pressing is felt: keys sink, rows squeeze (the phone screen gets the same from desk.js) */
+ body>#wh-app :is(.dk-item,.dk-book,.dk-row-item,.dk-step,.dk-seg button):active{transform:scale(.97);opacity:1}
+ body>#wh-app .dk-help:active{transform:translateY(2px);opacity:1;box-shadow:inset 0 1px 1px #ffffff30,0 0 0 #0006,0 1px 2px #0003}
+ body>#wh-app .dk-main:active{transform:translateY(3px);opacity:1;box-shadow:inset 0 1px 1px #fff,0 0 0 #6d9bd1,0 3px 6px -4px #6aa3e89a}
+ body>#wh-app .dk-round:active{transform:translateY(3px);opacity:1;box-shadow:inset 0 1px 1px #ffffff34,0 0 0 #00000070,0 2px 4px -4px #0008}
+ @media (hover:hover) and (pointer:fine){
+  body>#wh-app .dk-item:hover{color:#eef4fc;background:#ffffff0d}
+  body>#wh-app .dk-book:hover,body>#wh-app .dk-row-item:hover,body>#wh-app .dk-step:hover{background:#ffffff0f}
+  body>#wh-app .dk-book:hover{transform:translateX(2px)}
+  body>#wh-app .dk-book:hover .dk-spine,body>#wh-app .dk-row-item:hover .dk-spine{transform:translateY(-2px) rotate(-3deg)}
+  body>#wh-app .dk-seg button:hover:not([aria-pressed=true]){color:#e5eef9}
+  body>#wh-app .dk-help:hover,body>#wh-app .dk-round:hover{background:linear-gradient(#ffffff30,#ffffff18)}
+  body>#wh-app .dk-main:hover{filter:brightness(1.05)}
+ }
+ body>#wh-app :is(.dk-item,.dk-book,.dk-row-item,.dk-btn,.dk-step,.dk-seg button,.dk-help):focus-visible{outline:2px solid #90c6ff;outline-offset:2px}
+
+ /* the background: soft light that drifts, two slowly turning stars of eight points (the lattice of the logo's
+    world), a light that follows the pointer, and a few motes of light rising; all only transform and opacity */
+ body>.dk-bg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;--px:0px;--py:0px;--cx:50vw;--cy:40vh}
+ body>.dk-bg i{position:absolute;display:block}
+ @keyframes dk-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(5vmax,3vmax,0)}}
+ @keyframes dk-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4vmax,-3vmax,0)}}
+ @keyframes dk-turn{to{transform:rotate(360deg)}}
+ @keyframes dk-turn-back{to{transform:rotate(-360deg)}}
+ @keyframes dk-rise-mote{0%{transform:translate3d(0,0,0) scale(.7);opacity:0}15%{opacity:var(--o,.5)}85%{opacity:var(--o,.5)}100%{transform:translate3d(var(--dx,20px),-38vh,0) scale(1);opacity:0}}
+ body>.dk-bg .dk-glow{border-radius:50%}
+ body>.dk-bg .g1{width:78vmax;height:78vmax;left:-22vmax;top:-34vmax;background:radial-gradient(closest-side,#628bca4d,#4b78b500);animation:dk-drift-a 38s ease-in-out infinite alternate}
+ body>.dk-bg .g2{width:70vmax;height:70vmax;right:-26vmax;bottom:-36vmax;background:radial-gradient(closest-side,#629ad43a,#5e95cb00);animation:dk-drift-b 44s ease-in-out infinite alternate}
+ body>.dk-bg .g3{width:46vmax;height:46vmax;left:34%;top:48%;background:radial-gradient(closest-side,#a1a5b922,#8b8ea300);animation:dk-drift-a 52s ease-in-out infinite alternate-reverse}
+ body>.dk-bg .dk-lattice{inset:-80px;opacity:.07;transform:translate3d(var(--px),var(--py),0);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23c3deff' stroke-width='1.2'%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Cpath d='M48 14.06 81.94 48 48 81.94 14.06 48Z'/%3E%3Ccircle cx='48' cy='48' r='5'/%3E%3Cpath d='M0-14 14 0 0 14-14 0ZM96-14 110 0 96 14 82 0ZM0 82 14 96 0 110-14 96ZM96 82 110 96 96 110 82 96Z'/%3E%3C/svg%3E") 0 0/96px 96px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 48%,#000,#0008 48%,transparent 88%);mask-image:radial-gradient(ellipse 85% 75% at 50% 48%,#000,#0008 48%,transparent 88%)}
+ body>.dk-bg .dk-star{color:#a9cdfb;opacity:.15}
+ body>.dk-bg .dk-star svg{display:block;width:100%;height:100%;overflow:visible}
+ body>.dk-bg .s1{width:92vmin;height:92vmin;left:-16vmin;top:-14vmin;animation:dk-turn 260s linear infinite}
+ body>.dk-bg .s2{width:116vmin;height:116vmin;right:-30vmin;bottom:-34vmin;opacity:.11;animation:dk-turn-back 340s linear infinite}
+ body>.dk-bg .dk-cursor{left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;transform:translate3d(var(--cx),var(--cy),0);background:radial-gradient(closest-side,#9cc6f833,#9cc6f800)}
+ body>.dk-bg .dk-mote{left:var(--x);bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#d4eaff;box-shadow:0 0 calc(var(--s)*4) calc(var(--s)*.6) #90c6ff88;opacity:0;animation:dk-rise-mote var(--d) linear var(--w) infinite}
+
+ @media (prefers-reduced-motion:reduce){
+  body>#wh-app,body>#wh-app .dk-rail,body>#wh-app .dk-right>*,body>.dk-bg .dk-glow,body>.dk-bg .dk-star,body>.dk-bg .dk-mote{animation:none}
+  body>.dk-bg .dk-mote{display:none}
+  body>#wh-app .dk-lens,body>#wh-app .dk-spine,body>#wh-app .dk-round .dk-i{transition:none}
+  body>#wh-app .dk-book:hover,body>#wh-app .dk-book:hover .dk-spine,body>#wh-app .dk-row-item:hover .dk-spine,body>#wh-app .dk-round:hover .dk-i{transform:none}
+ }
+}

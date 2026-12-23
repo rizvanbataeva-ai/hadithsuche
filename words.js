@@ -16,8 +16,8 @@ const de={
  versions:n=>de.number(n)+' '+(n===1?'Fassung':'Fassungen'),
 
  // collections
- titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat','ar-Risala at-Tadmuriyya','al-ʿAqida al-Hamawiyya al-Kubra','al-Furqan','al-ʿUbudiyya','Tawassul und Grabbesuch','ar-Risala al-ʿArschiyya'],
- authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya'],
+ titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat','ar-Risala at-Tadmuriyya','al-ʿAqida al-Hamawiyya al-Kubra','al-Furqan','al-ʿUbudiyya','Tawassul und Grabbesuch','ar-Risala al-ʿArschiyya','ar-Risala al-Madaniyya'],
+ authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya'],
  short:['Buchari','Muslim','Abu Dawud'],
  amount:(b,n)=>b<3?de.hadiths(n):b===4?'1 Auszug':de.passages(n),
  hadith:n=>'Hadith '+n,
@@ -48,7 +48,7 @@ const de={
  hitsFor:(hits,word)=>hits+' für „'+word+'“',
  best:n=>'Das sind die '+n+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer.',
  bookHead:'Buch',booksHead:'Bücher',foundIn:n=>'In den Texten gefunden: '+n,
- lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf','Tadmuriyya','Hamawiyya','Furqan','ʿUbudiyya','Tawassul','ʿArschiyya'],lensLabel:'Buch wählen',
+ lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf','Tadmuriyya','Hamawiyya','Furqan','ʿUbudiyya','Tawassul','ʿArschiyya','Madaniyya'],lensLabel:'Buch wählen',
  shownIn:{ru:'Du hast auf Russisch gesucht, darum stehen die Texte auf Russisch.',ar:'Du hast auf Arabisch gesucht, darum steht der arabische Text da.'},
  didYouMean:t=>'Meintest du „'+t+'“?',linkFound:t=>'Link erkannt · '+t,
  whereTo:'Wo möchtest du suchen?',
@@ -80,7 +80,7 @@ const de={
  shareFailed:'Bitte Text kopieren oder Bild sichern.',marked:'Text zum Kopieren markiert',copied:'Text kopiert',
 
  // welcome and help
- welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya, vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb und die Abhandlungen ar-Risala at-Tadmuriyya, al-ʿAqida al-Hamawiyya, al-Furqan, al-ʿUbudiyya, Tawassul und Grabbesuch und ar-Risala al-ʿArschiyya von Ibn Taimiyya.',begin:'Los geht’s',
+ welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya, vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb und die Abhandlungen ar-Risala at-Tadmuriyya, al-ʿAqida al-Hamawiyya, al-Furqan, al-ʿUbudiyya, Tawassul und Grabbesuch, ar-Risala al-ʿArschiyya und ar-Risala al-Madaniyya von Ibn Taimiyya.',begin:'Los geht’s',
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
@@ -127,8 +127,8 @@ const ru={
  chapters:n=>some(n,'глава','главы','глав'),
  versions:n=>some(n,'вариант','варианта','вариантов'),
 
- titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат','Ат-Тадмурия','Аль-Хамавийя','Аль-Фуркан','Аль-Убудийя','Тавассуль и посещение могил','Послание об Арше'],
- authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия'],
+ titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат','Ат-Тадмурия','Аль-Хамавийя','Аль-Фуркан','Аль-Убудийя','Тавассуль и посещение могил','Послание об Арше','Мединское послание'],
+ authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия'],
  short:['Бухари','Муслим','Абу Дауд'],
  amount:(b,n)=>b<3?ru.hadiths(n):b===4?ru.passages(n)+' · на немецком':ru.passages(n),
  hadith:n=>'Хадис '+n,
@@ -160,7 +160,7 @@ const ru={
  hitsFor:(hits,word)=>'«'+word+'»: '+hits,
  best:n=>'Показаны '+n+' лучших результатов. Добавьте ещё слово, чтобы уточнить поиск.',
  bookHead:'Книга',booksHead:'Книги',foundIn:n=>'Найдено в текстах: '+n,
- lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф','Тадмурия','Хамавийя','Фуркан','Убудийя','Тавассуль','Аршийя'],lensLabel:'Выбрать книгу',
+ lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф','Тадмурия','Хамавийя','Фуркан','Убудийя','Тавассуль','Аршийя','Мединское'],lensLabel:'Выбрать книгу',
  shownIn:{de:'Вы искали по-немецки, поэтому тексты показаны на немецком.',ar:'Вы искали по-арабски, поэтому показан арабский текст.'},
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
@@ -187,7 +187,7 @@ const ru={
  card:'Карточка с переводом и оригиналом',cardOf:t=>'Карточка: '+t,
  shareFailed:'Скопируйте текст или скачайте картинку.',marked:'Текст выделен для копирования',copied:'Текст скопирован',
 
- welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя, четыре малые книги Мухаммада ибн Абд аль-Ваххаба и трактаты «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил» и «Послание об Арше» Ибн Таймии полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
+ welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя, четыре малые книги Мухаммада ибн Абд аль-Ваххаба и трактаты «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше» и «Мединское послание» Ибн Таймии полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
@@ -213,7 +213,8 @@ const ru={
    'Арабский текст «Аль-Убудийи» («Рабство Аллаху») тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номера аятов там, где аят встречается в Коране только один раз. Вставка современного издателя о мечети аль-Акса из текста убрана: это не слова автора.',
    'Арабский текст «Тавассуля и посещения могил» (два трактата Ибн Таймии из «Маджму аль-фатава») тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номера аятов там, где аят встречается в Коране только один раз.',
    'Арабский текст «Послания об Арше» (из «Маджму аль-фатава», том 6) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номер аята там, где его не было.',
-   'Русские и немецкие тексты этих четырёх книг и трактатов «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил» и «Послание об Арше» — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
+   'Арабский текст «Мединского послания» (из «Маджму аль-фатава», том 6) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номер аята там, где его не было.',
+   'Русские и немецкие тексты этих четырёх книг и трактатов «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше» и «Мединское послание» — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
  ],
  bot:['HadithSuche в Telegram','Те же хадисы в боте'],
 
@@ -635,7 +636,17 @@ ru.contentsOf=[list(`
 Третье положение: верх и низ, обращение вверх
 Направление сердца и хадис о спускании верёвки
 Намерение, фитра, молитва и поднятие взгляда
-Разум и Откровение не противоречат; итог ответа`)]
+Разум и Откровение не противоречат; итог ответа`),list(`
+Вступление: приветствие, терпение в болезни и страх упущения
+Беседа: путь безопасности и три спорных вопроса
+Путь предшественников и два смысла «внешнего значения»
+Джахмиты, ашариты и мутазилиты об отрицании свойств
+Условия, при которых слово переносят с прямого смысла на переносный
+Свойство руки как пример и толкования толкователей
+Первое и второе положения: двойственное число и предлог «би», причин для отхода нет
+Третье положение: нет доказательства, что внешний смысл не подразумевается
+Четвёртое положение: однозначные доказательства из Корана и Сунны
+Завершение послания`)]
 
 // The language for a first visit: Russian where the phone speaks Russian or a language whose speakers mostly read it.
 const READS_RU=/^(?:ru|be|kk|ky|uz|tg|tk|tt|ba|ce|inh|av|kum|lez|dar|os)\b/i

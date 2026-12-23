@@ -73,7 +73,7 @@ function book(b){
   probe.className='hs-book';probe.dataset.b=b;display.append(probe)
   const tone=getComputedStyle(probe).color
   probe.remove()
-  const levels=[8,10,12,8,6,9,7,11,6,10,9,8,10,8,9,12][b]
+  const levels=[8,10,12,8,6,9,7,11,6,10,9,8,10,8,9,12,7][b]
   let work=''
   for(let i=0;i<levels;i++) work+='<g transform="rotate('+360*i/levels+' 56 65)"><path d="M56 65q-12-10 0-24 12 14 0 24Zm0-29 1.6 2-1.6 2-1.6-2Z" stroke-width="1.25"/></g>'
   for(let y of [16,111])for(let x=22;x<92;x+=7) work+='<path d="M'+x+' '+y+'l3 3-3 3-3-3Z" fill="'+tone+'" stroke="none"/>'
@@ -97,7 +97,7 @@ const iconPath={
 Object.assign(paths,iconPath)
 
 function volume(i){
- const colors=[['#102d27','#235646','#dfc07d'],['#492719','#7d3e2e','#e7c68c'],['#202434','#324362','#e5c992'],['#33212b','#754457','#e2c6a0'],['#2a2a27','#545953','#e9c68e'],['#122f36','#2a5c64','#e8cc94'],['#1d2147','#3e4586','#ecd29a'],['#30301a','#5f5e2c','#efd495'],['#3b171a','#7c2c30','#f0d4a6'],['#3a2b14','#7d5c2a','#f1dba6'],['#2a1838','#5e3a7a','#ecd6a2'],['#16283d','#2e5a86','#eed7a0'],['#42200e','#b5651d','#f6dca8'],['#0f2e2a','#2f8f7b','#d6f0e6'],['#2a1f3d','#6b4fa0','#e3d9f5'],['#3a1b2e','#b04a7d','#f5d9e6']][i]
+ const colors=[['#102d27','#235646','#dfc07d'],['#492719','#7d3e2e','#e7c68c'],['#202434','#324362','#e5c992'],['#33212b','#754457','#e2c6a0'],['#2a2a27','#545953','#e9c68e'],['#122f36','#2a5c64','#e8cc94'],['#1d2147','#3e4586','#ecd29a'],['#30301a','#5f5e2c','#efd495'],['#3b171a','#7c2c30','#f0d4a6'],['#3a2b14','#7d5c2a','#f1dba6'],['#2a1838','#5e3a7a','#ecd6a2'],['#16283d','#2e5a86','#eed7a0'],['#42200e','#b5651d','#f6dca8'],['#0f2e2a','#2f8f7b','#d6f0e6'],['#2a1f3d','#6b4fa0','#e3d9f5'],['#3a1b2e','#b04a7d','#f5d9e6'],['#27300f','#8aa335','#f0f5d0']][i]
  let ornament=''
  for(let j=0;j<20;j++){
   const y=8+j*6.6
@@ -109,7 +109,7 @@ function volume(i){
   ornament+='<g transform="translate('+x+' '+y+') scale('+(n%2===0?1:-1)+' '+(n<2?1:-1)+')"><path d="M0 0h24q-10 2-9 7Q5 6 7 15Q1 14 0 24ZM0 0q1 6 7 7-1-6-7-7"/><path d="M1 1Q6 1 10 5Q15 0 21 1M1 1Q1 6 5 10Q0 15 1 21"/><circle cx="7" cy="7" r="1.6"/></g>'
  }
  for(const v of [0,1])for(let n=0;n<12;n++)ornament+='<g transform="translate(54.5 '+(v?113:35)+') rotate('+30*n+')"><path d="M0 0Q-5-7 0-13Q5-7 0 0ZM0 0L-3-6 0-11 3-6Z"/></g>'
- return '<span class="hd-copy" style="--deep:'+colors[0]+';--cloth:'+colors[1]+';--foil:'+colors[2]+'"><svg viewBox="0 0 103 150" fill="none" stroke="currentColor" stroke-width=".54" aria-hidden="true"><rect x="11" y="5" width="87" height="138" stroke-width=".92"/><rect x="17" y="13" width="75" height="121"/><path d="M1 7h7M1 11h7M1 132h7M1 136h7M1 40h7M1 108h7M20 63Q21 61 24 61H34Q37 58 41 59Q53 46 68 59Q73 58 76 61H85L89 64V84L85 87H76Q73 90 68 89Q54 101 41 89Q37 90 34 87H24L20 84Z" stroke-width="1"/>'+ornament+'</svg><span lang="ar" dir="rtl">'+['صحيح البخاري','صحيح مسلم','سنن أبي داود','كتاب التوحيد','مجموع الفتاوى','العقيدة الواسطية','ثلاثة الأصول','القواعد الأربع','نواقض الإسلام','كشف الشبهات','الرسالة التدمرية','العقيدة الحموية الكبرى','الفرقان بين أولياء الرحمن وأولياء الشيطان','العبودية','التوسل والوسيلة وزيارة القبور','الرسالة العرشية'][i]+'</span></span>'
+ return '<span class="hd-copy" style="--deep:'+colors[0]+';--cloth:'+colors[1]+';--foil:'+colors[2]+'"><svg viewBox="0 0 103 150" fill="none" stroke="currentColor" stroke-width=".54" aria-hidden="true"><rect x="11" y="5" width="87" height="138" stroke-width=".92"/><rect x="17" y="13" width="75" height="121"/><path d="M1 7h7M1 11h7M1 132h7M1 136h7M1 40h7M1 108h7M20 63Q21 61 24 61H34Q37 58 41 59Q53 46 68 59Q73 58 76 61H85L89 64V84L85 87H76Q73 90 68 89Q54 101 41 89Q37 90 34 87H24L20 84Z" stroke-width="1"/>'+ornament+'</svg><span lang="ar" dir="rtl">'+['صحيح البخاري','صحيح مسلم','سنن أبي داود','كتاب التوحيد','مجموع الفتاوى','العقيدة الواسطية','ثلاثة الأصول','القواعد الأربع','نواقض الإسلام','كشف الشبهات','الرسالة التدمرية','العقيدة الحموية الكبرى','الفرقان بين أولياء الرحمن وأولياء الشيطان','العبودية','التوسل والوسيلة وزيارة القبور','الرسالة العرشية','الرسالة المدنية'][i]+'</span></span>'
 }
 
 const longText=d=>shown(d).length>205||d.ar.replace(/\p{M}/gu,'').length>135
@@ -134,7 +134,8 @@ const spellings={
  12:'furqan furqaan al-furqan alfurqan furkan baina auliya awliya wali walaya freunde allahs allerbarmer satans satan abhandlung taymiyya taimiyya taymiya taimiya taimija фуркан аль-фуркан различение друзья аллаха милостивого шайтана вали авлийа таймия таймийя таймии ابن تيمية الفرقان بين أولياء الرحمن وأولياء الشيطان',
  13:'ubudiyya ubudija ubudiyyah abudiyya abudija knechtschaft dienerschaft anbetung ibada ibadah ubudiya abhandlung taymiyya taimiyya taymiya taimiya taimija убудийя убудия рабство аллаху поклонение ибада таймия таймийя таймии ابن تيمية العبودية',
  14:'tawassul wasila wasilah tawassulat grabbesuch grabbesuche graeberbesuch gräberbesuch ziyara ziyarat qubur kubur abhandlung fuersprache fürsprache schafaa shafaa taymiyya taimiyya taymiya taimiya taimija тавассуль таваccуль васыля васила посещение могил заступничество шафаа зиярат кубур таймия таймийя таймии ابن تيمية التوسل والوسيلة وزيارة القبور',
- 15:'arsch arshiyya arschiyya arsh risala sendschreiben thron kugel sphaere sphäre himmelssphäre himmelssphaeren taimiyya taymiyya taimiya taymiya taimija арш аршийя арше трон послание сфера сферы таймия таймийя таймии ابن تيمية الرسالة العرشية'
+ 15:'arsch arshiyya arschiyya arsh risala sendschreiben thron kugel sphaere sphäre himmelssphäre himmelssphaeren taimiyya taymiyya taimiya taymiya taimija арш аршийя арше трон послание сфера сферы таймия таймийя таймии ابن تيمية الرسالة العرشية',
+ 16:'madaniyya madaniya risala medina madina sendschreiben hand yad haqiqa majaz taimiyya taymiyya taimiya taymiya taimija мединское мадания послание медина рука хакика маджаз таймия таймийя таймии ابن تيمية الرسالة المدنية'
 }
 // a book named by its title or its author, in one word or several: «Wasitiyya», «al-ʿAqida al-Wasitiyya», «Ibn Taimiyya», «Китаб ат-Таухид»
 const particles=new Set(['al','at','ad','an','ar','as','ash','asch','ath','adh','az','ul','ibn','bin','die','das','аль','ат','ад','ан','ар','ас','аш','ибн','об'])
@@ -147,7 +148,7 @@ function namesBook(b,fragment){
  return words.every((w,k)=>names.some(n=>n===w&&(w.length>3||loose.has(w))||n.startsWith(w)&&(n.length>5||k>0&&k===words.length-1)))
 }
 // the order of the books on the shelf and in the list of sources: the full book before the single excerpt
-const BOOKS=[3,5,6,7,8,9,10,11,12,13,14,15,4]
+const BOOKS=[3,5,6,7,8,9,10,11,12,13,14,15,16,4]
 const pick=id=>{const i=data.index(id);return i<0?undefined:data.text(i)}
 // language of the translation: what the reader chose, or the language of the search
 let lang=ui,view=''
@@ -408,7 +409,7 @@ function row(i,grouped=false){
 // A search over all books shows the books that have results as a row of choices, each with its number, and the texts of ONE book below:
 // the book of the best result, until the person chooses another. The results of the other books are not on the screen.
 let only=-1,onlyFor=''   // the book the person chose among the results (-1: not yet), and the search it was chosen for
-const SHELF=[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,4]
+const SHELF=[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,4]
 const lensRow=(groups,chosen)=>groups.length<2?'':'<div class="ds-lens" role="group" aria-label="'+T.lensLabel+'">'+
  groups.map(g=>btn('only:'+g.b,T.lens[g.b]+'<small>'+g.ids.length+'</small>','','aria-pressed="'+(chosen===g.b)+'"')).join('')+'</div>'
 function groupsOf(list){
