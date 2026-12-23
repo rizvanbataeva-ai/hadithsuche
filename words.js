@@ -16,8 +16,8 @@ const de={
  versions:n=>de.number(n)+' '+(n===1?'Fassung':'Fassungen'),
 
  // collections
- titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat','ar-Risala at-Tadmuriyya','al-ʿAqida al-Hamawiyya al-Kubra','al-Furqan','al-ʿUbudiyya','Tawassul und Grabbesuch','ar-Risala al-ʿArschiyya','ar-Risala al-Madaniyya'],
- authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya'],
+ titles:['Sahih al-Buchari','Sahih Muslim','Sunan Abi Dawud','Kitab at-Tauhid','Madschmuʿ al-Fatawa','al-ʿAqida al-Wasitiyya','al-Usul ath-Thalatha','al-Qawaʿid al-Arbaʿ','Nawaqid al-Islam','Kaschf asch-Schubuhat','ar-Risala at-Tadmuriyya','al-ʿAqida al-Hamawiyya al-Kubra','al-Furqan','al-ʿUbudiyya','Tawassul und Grabbesuch','ar-Risala al-ʿArschiyya','ar-Risala al-Madaniyya','Fatawa, Band 18','Fatawa, Band 19'],
+ authors:['Imam al-Buchari','Imam Muslim','Abu Dawud','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Muhammad ibn ʿAbd al-Wahhāb','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya','Ibn Taimiyya'],
  short:['Buchari','Muslim','Abu Dawud'],
  amount:(b,n)=>b<3?de.hadiths(n):b===4?'1 Auszug':de.passages(n),
  hadith:n=>'Hadith '+n,
@@ -48,7 +48,7 @@ const de={
  hitsFor:(hits,word)=>hits+' für „'+word+'“',
  best:n=>'Das sind die '+n+' besten Treffer. Mit einem weiteren Wort wird die Suche genauer.',
  bookHead:'Buch',booksHead:'Bücher',foundIn:n=>'In den Texten gefunden: '+n,
- lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf','Tadmuriyya','Hamawiyya','Furqan','ʿUbudiyya','Tawassul','ʿArschiyya','Madaniyya'],lensLabel:'Buch wählen',
+ lens:['Buchari','Muslim','Abu Dawud','Tauhid','Fatawa','Wasitiyya','Usul','Qawaʿid','Nawaqid','Kaschf','Tadmuriyya','Hamawiyya','Furqan','ʿUbudiyya','Tawassul','ʿArschiyya','Madaniyya','Fatawa 18','Fatawa 19'],lensLabel:'Buch wählen',
  shownIn:{ru:'Du hast auf Russisch gesucht, darum stehen die Texte auf Russisch.',ar:'Du hast auf Arabisch gesucht, darum steht der arabische Text da.'},
  didYouMean:t=>'Meintest du „'+t+'“?',linkFound:t=>'Link erkannt · '+t,
  whereTo:'Wo möchtest du suchen?',
@@ -80,7 +80,7 @@ const de={
  shareFailed:'Bitte Text kopieren oder Bild sichern.',marked:'Text zum Kopieren markiert',copied:'Text kopiert',
 
  // welcome and help
- welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya, vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb und die Abhandlungen ar-Risala at-Tadmuriyya, al-ʿAqida al-Hamawiyya, al-Furqan, al-ʿUbudiyya, Tawassul und Grabbesuch, ar-Risala al-ʿArschiyya und ar-Risala al-Madaniyya von Ibn Taimiyya.',begin:'Los geht’s',
+ welcome:'Willkommen',welcomeText:'Sahih al-Buchari, Sahih Muslim und Sunan Abi Dawud auf Deutsch und Arabisch, viele Texte auch auf Russisch. Dazu die Bücher Kitab at-Tauhid, al-ʿAqida al-Wasitiyya, vier kleine Schriften von Muhammad ibn ʿAbd al-Wahhāb und die Abhandlungen ar-Risala at-Tadmuriyya, al-ʿAqida al-Hamawiyya, al-Furqan, al-ʿUbudiyya, Tawassul und Grabbesuch, ar-Risala al-ʿArschiyya, ar-Risala al-Madaniyya sowie Band 18 (Hadithwissenschaft) und Band 19 (Grundlagen des Rechts und Nachahmung) des Madschmuʿ al-Fatawa von Ibn Taimiyya.',begin:'Los geht’s',
  howTo:'So geht’s',goodToKnow:'Gut zu wissen',
  tips:[
   ['search','Suchen','Schreib ein Wort wie „Geduld“ oder eine Nummer wie „Buchari 52“. Deutsch, Russisch und Arabisch gehen.'],
@@ -98,7 +98,16 @@ const de={
   'Die deutschen Übersetzungen sind mit Hilfe von KI entstanden. Maßgeblich ist der arabische Text. Für religiöse Urteile frage bitte jemanden mit Fachwissen.',
   'Der arabische Text von al-ʿAqida al-Wasitiyya stammt von islamhouse.com (Ausgabe von ʿAlawi ibn ʿAbd al-Qadir as-Saqqaf).',
   'Der arabische Text von „Kaschf asch-Schubuhat“ stammt von islamhouse.com. Die Texte von „al-Usul ath-Thalatha“, „al-Qawaʿid al-Arbaʿ“ und „Nawaqid al-Islam“ stammen von ar.wikisource.org (Lizenz CC BY-SA). In den ersten beiden haben wir fehlende Suren- und Versnummern der Koranverse nach dem Koran ergänzt.',
-  'Der arabische Text von  Sie sind nicht von einem Fachmann geprüft. Maßgeblich ist der arabische Text.'
+  'Der arabische Text von „ar-Risala at-Tadmuriyya“ stammt von ar.wikisource.org (Lizenz CC BY-SA). In der digitalen Liste waren Tippfehler; wir haben sie korrigiert und Versnummern ergänzt, wo der Vers im Koran nur einmal vorkommt. An manchen Stellen ist das Original unvollständig; dann steht in der Übersetzung eine Erklärung in runden Klammern.',
+  'Der arabische Text von „al-ʿAqida al-Hamawiyya“ stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Er wurde fehlerhaft digitalisiert; wir haben die Fehler anhand des Korantextes korrigiert. An beschädigten Stellen gibt die Übersetzung den Sinn wieder, Auslassungen stehen in runden Klammern.',
+  'Der arabische Text von „al-Furqan“ („Die Unterscheidung zwischen den Freunden des Allerbarmers und den Freunden des Satans“) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Er wurde fehlerhaft digitalisiert. Wir haben Tippfehler korrigiert und Versnummern ergänzt, wo der Vers im Koran nur einmal vorkommt. An beschädigten Stellen und dort, wo Abschnittsüberschriften in den Text geraten sind, gibt die Übersetzung den Sinn wieder; Auslassungen stehen in runden Klammern.',
+  'Der arabische Text von „al-ʿUbudiyya“ („Die Knechtschaft vor Allah“) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Wir haben Tippfehler korrigiert und Versnummern ergänzt, wo der Vers im Koran nur einmal vorkommt. Ein Einschub eines modernen Herausgebers über die al-Aqsa-Moschee haben wir entfernt: Es sind nicht die Worte des Autors.',
+  'Der arabische Text von „Tawassul und Grabbesuch“ (zwei Abhandlungen von Ibn Taimiyya aus dem „Madschmuʿ al-Fatawa“) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Wir haben Tippfehler korrigiert und Versnummern ergänzt, wo der Vers im Koran nur einmal vorkommt.',
+  'Der arabische Text von „ar-Risala al-ʿArschiyya“ (aus dem „Madschmuʿ al-Fatawa“, Band 6) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Wir haben Tippfehler korrigiert und eine fehlende Versnummer ergänzt.',
+  'Der arabische Text von „ar-Risala al-Madaniyya“ (aus dem „Madschmuʿ al-Fatawa“, Band 6) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Wir haben Tippfehler korrigiert und eine fehlende Versnummer ergänzt.',
+  'Der arabische Text von Band 18 des „Madschmuʿ al-Fatawa“ (Hadithwissenschaft) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Er wurde per Texterkennung digitalisiert und enthielt Tippfehler; wir haben sie korrigiert und Versnummern ergänzt. Wo das Original offensichtlich fehlerhaft oder unklar ist, haben wir den Text so belassen und die Übersetzung gibt den Sinn wieder.',
+  'Der arabische Text von Band 19 des „Madschmuʿ al-Fatawa“ (Grundlagen des Rechts und Nachahmung) stammt ebenfalls von ar.wikisource.org (Lizenz CC BY-SA). Er wurde per Texterkennung digitalisiert und enthielt Tippfehler; wir haben sie korrigiert und Versnummern ergänzt. Wo das Original offensichtlich fehlerhaft oder unklar ist, haben wir den Text so belassen und die Übersetzung gibt den Sinn wieder.',
+  'Die deutschen und russischen Texte dieser Bücher und Abhandlungen (ab ar-Risala at-Tadmuriyya) sind unsere eigenen Übersetzungen mit Hilfe von KI. Sie sind nicht von einem Fachmann geprüft. Maßgeblich ist der arabische Text.'
  ],
  bot:['HadithSuche bei Telegram','Derselbe Bestand als Bot'],
 
@@ -127,8 +136,8 @@ const ru={
  chapters:n=>some(n,'глава','главы','глав'),
  versions:n=>some(n,'вариант','варианта','вариантов'),
 
- titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат','Ат-Тадмурия','Аль-Хамавийя','Аль-Фуркан','Аль-Убудийя','Тавассуль и посещение могил','Послание об Арше','Мединское послание'],
- authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия'],
+ titles:['Сахих аль-Бухари','Сахих Муслим','Сунан Абу Дауда','Китаб ат-Таухид','Маджму аль-Фатава','Аль-Акыда аль-Васитыя','Аль-Усуль ас-саляса','Аль-Кава‘ид аль-арба‘','Навакид аль-Ислам','Кашф аш-шубухат','Ат-Тадмурия','Аль-Хамавийя','Аль-Фуркан','Аль-Убудийя','Тавассуль и посещение могил','Послание об Арше','Мединское послание','Фатава, том 18','Фатава, том 19'],
+ authors:['Имам аль-Бухари','Имам Муслим','Абу Дауд','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Мухаммад ибн Абд аль-Ваххаб','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия','Ибн Таймия'],
  short:['Бухари','Муслим','Абу Дауд'],
  amount:(b,n)=>b<3?ru.hadiths(n):b===4?ru.passages(n)+' · на немецком':ru.passages(n),
  hadith:n=>'Хадис '+n,
@@ -160,7 +169,7 @@ const ru={
  hitsFor:(hits,word)=>'«'+word+'»: '+hits,
  best:n=>'Показаны '+n+' лучших результатов. Добавьте ещё слово, чтобы уточнить поиск.',
  bookHead:'Книга',booksHead:'Книги',foundIn:n=>'Найдено в текстах: '+n,
- lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф','Тадмурия','Хамавийя','Фуркан','Убудийя','Тавассуль','Аршийя','Мединское'],lensLabel:'Выбрать книгу',
+ lens:['Бухари','Муслим','Абу Дауд','Таухид','Фатава','Васитыя','Усуль','Кава‘ид','Навакид','Кашф','Тадмурия','Хамавийя','Фуркан','Убудийя','Тавассуль','Аршийя','Мединское','Фатава 18','Фатава 19'],lensLabel:'Выбрать книгу',
  shownIn:{de:'Вы искали по-немецки, поэтому тексты показаны на немецком.',ar:'Вы искали по-арабски, поэтому показан арабский текст.'},
  didYouMean:t=>'Вы имели в виду «'+t+'»?',linkFound:t=>'Ссылка распознана · '+t,
  whereTo:'Где искать?',
@@ -187,7 +196,7 @@ const ru={
  card:'Карточка с переводом и оригиналом',cardOf:t=>'Карточка: '+t,
  shareFailed:'Скопируйте текст или скачайте картинку.',marked:'Текст выделен для копирования',copied:'Текст скопирован',
 
- welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя, четыре малые книги Мухаммада ибн Абд аль-Ваххаба и трактаты «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше» и «Мединское послание» Ибн Таймии полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
+ welcome:'Добро пожаловать',welcomeText:'Сахих аль-Бухари, Сунан Абу Дауда, Китаб ат-Таухид, Аль-Акыда аль-Васитыя, четыре малые книги Мухаммада ибн Абд аль-Ваххаба и трактаты «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше», «Мединское послание», 18-й том «Маджму аль-фатава» (наука о хадисах) и 19-й том (основы права и подражание) Ибн Таймии полностью на русском, Сахих Муслим пока частично. У каждого текста есть арабский оригинал.',begin:'Начать',
  howTo:'Как пользоваться',goodToKnow:'Полезно знать',
  tips:[
   ['search','Поиск','Напишите слово, например «терпение», или номер, например «Бухари 52». Можно искать по-русски, по-немецки и по-арабски.'],
@@ -214,7 +223,9 @@ const ru={
    'Арабский текст «Тавассуля и посещения могил» (два трактата Ибн Таймии из «Маджму аль-фатава») тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номера аятов там, где аят встречается в Коране только один раз.',
    'Арабский текст «Послания об Арше» (из «Маджму аль-фатава», том 6) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номер аята там, где его не было.',
    'Арабский текст «Мединского послания» (из «Маджму аль-фатава», том 6) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Мы исправили опечатки и добавили номер аята там, где его не было.',
-   'Русские и немецкие тексты этих четырёх книг и трактатов «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше» и «Мединское послание» — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
+   'Арабский текст 18-го тома «Маджму аль-фатава» (наука о хадисах) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Он оцифрован распознаванием, в нём были опечатки: мы исправили их и добавили номера аятов. Там, где в оригинале явная ошибка или неясность, текст оставлен как есть, а перевод передаёт смысл.',
+   'Арабский текст 19-го тома «Маджму аль-фатава» (основы права и подражание) тоже взят с сайта ar.wikisource.org (лицензия CC BY-SA). Он оцифрован распознаванием, в нём были опечатки: мы исправили их и добавили номера аятов. Там, где в оригинале явная ошибка или неясность, текст оставлен как есть, а перевод передаёт смысл.',
+   'Русские и немецкие тексты этих четырёх книг и трактатов «Ат-Тадмурия», «Аль-Хамавийя», «Аль-Фуркан», «Аль-Убудийя», «Тавассуль и посещение могил», «Послание об Арше», «Мединское послание», 18-й и 19-й тома «Маджму аль-фатава» — наши собственные переводы с помощью ИИ. Знающим человеком они не проверялись. Главным остаётся арабский текст.'
  ],
  bot:['HadithSuche в Telegram','Те же хадисы в боте'],
 
@@ -646,7 +657,83 @@ ru.contentsOf=[list(`
 Первое и второе положения: двойственное число и предлог «би», причин для отхода нет
 Третье положение: нет доказательства, что внешний смысл не подразумевается
 Четвёртое положение: однозначные доказательства из Корана и Сунны
-Завершение послания`)]
+Завершение послания`),list(`
+Что такое пророческий хадис и что к нему относится
+Что считать одним хадисом и всегда ли достоверный хадис истинен
+Деление хадисов на достоверные, хорошие и слабые
+Способы передачи хадисов: слушание, чтение шейху, передача книги и разрешение
+Значение слов «хороший», «мурсаль» и «гариб», условие аль-Бухари и Муслима, причины ошибок и лжи
+Число массово передаваемых (мутаватир) хадисов в двух «Сахихах»
+Ложные хадисы, строгость к цепочкам, отрицание массовой передачи, «Хилья» и переписывание двух «Сахихов»
+Хадисы, которые Ибн Таймия передал по своим цепочкам (1)
+Хадисы, которые Ибн Таймия передал по своим цепочкам (2)
+Хадисы, которые Ибн Таймия передал по своим цепочкам (3)
+Некоторые выдуманные предания
+Хадис «Я не колебался ни в чём из того, что Я делаю…»
+Хадис «О рабы Мои, Я запретил Себе несправедливость»: несправедливость и предопределение
+Запрет и предписание, которые Аллах возложил на Себя
+«Я сделал это запретным и между вами, так не притесняйте друг друга»
+«Все вы заблудшие, кроме того, кого Я наставил на прямой путь»
+«Все вы голодны, кроме того, кого Я накормил»
+«Вы грешите ночью и днём»
+«Вы не способны ни навредить Мне, ни принести Мне пользу»
+«Если бы первые и последние из вас, люди и джинны…»
+«Это ваши деяния, которые Я исчисляю для вас»
+Объяснение хадиса Имрана ибн Хусайна «Аллах был, и ничего не было прежде Него» (1)
+Объяснение хадиса Имрана ибн Хусайна «Аллах был, и ничего не было прежде Него» (2)
+Объяснение хадиса Имрана ибн Хусайна «Аллах был, и ничего не было прежде Него» (3)
+Объяснение хадиса «Деяния оцениваются только по намерениям»
+Ислам держится на трёх хадисах, и намерение в поклонении
+Слова Всевышнего «трепещут их сердца» и отрицание веры
+Смысл хадиса о «проповеди по нужде» (хутбат аль-хаджа)
+Хадис «Ислам начался чужим и вернётся чужим, каким начался»
+Короткие хадисы: дождь, семь, которые не умирают, ёмкие слова и мольба в беде
+Хадис «Человек будет с тем, кого любит»
+Смирение, довольство достаточным, величайшие из больших грехов и три губительных свойства
+Хадисы, о достоверности которых спрашивали
+Лживая книга «Танакклят аль-анвар»
+Истории, которые рассказывают рассказчики
+Хадис «Я был пророком, когда Адам был между духом и телом» и хадис «С каждого мусульманина — милостыня»
+Ещё хадисы, которые рассказывают рассказчики`),list(`
+Коран, Сунну и единодушие учёных необходимо соблюдать
+Посланничество Пророка охватывает оба рода: людей и джиннов
+Призыв к Аллаху, обращённый к джиннам
+Шайтан принимает облик того, кого призывают и у кого просят помощи
+Защита и поддержка притесняемого
+Записать для пострадавшего слова из Книги Аллаха, смыть их и дать выпить
+Достаточность посланничества: Пророк избавляет от необходимости следовать кому-либо ещё
+Первое новшество, появившееся в исламе
+Основа, объединяющая главное: держаться Книги Аллаха и следовать ей
+Повеление следовать Книге и мудрости
+Полезное правило: держаться посланничества обязательно
+Посланничество необходимо для блага раба в этой жизни и в будущей
+Единая вера и множество законов
+Слова Всевышнего: «и не умирайте иначе как мусульманами»
+Повеление быть вместе и запрет разделения и раздоров
+О том, в чём учёные расходились
+Правило о знаниях и убеждениях
+Ошибка тех, кто говорит, что действительность зависит от убеждений
+То, на что убеждения не влияют
+Влияние убеждений на отвращение наказания
+Влияние убеждений на шариатские доказательства
+Взгляды имамов нужно брать из их собственных слов
+«Ма‘ариджи аль-вусуль»: Посланник разъяснил все основы и ответвления религии
+Практические вопросы, или ответвления
+Правы ли все муджтахиды или они могут ошибаться
+Шариатские и умозрительные науки
+Границы названий, с которыми Аллах связал предписания
+Название «хайд» (менструация)
+Протирание кожаных носков (хуффов)
+Сокращение молитвы и неприменение поста в пути
+Меры дирхемов, динаров и мер объёма
+Сколько еды предписывает шариат
+Выжидание для выяснения беременности (истибра’)
+Родня виновного (‘акила) и её доля в выплате за кровь
+Пятая часть добычи и её распределение
+Слепое подражание (таклид), запрещённое Аллахом и Его Посланником
+Вопрос о том, кто говорит, что тексты не охватывают и одной сотой шариата
+Положения раба в предписанных поклонениях
+Значение слов «шариат», «шар‘» и «сунна»`)]
 
 // The language for a first visit: Russian where the phone speaks Russian or a language whose speakers mostly read it.
 const READS_RU=/^(?:ru|be|kk|ky|uz|tg|tk|tt|ba|ce|inh|av|kum|lez|dar|os)\b/i
